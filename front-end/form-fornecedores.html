@@ -44,7 +44,7 @@
 
             <form class="form-cadastro" action="#" method="POST">
                 <fieldset class="form-fieldset">
-                    <legend>Dados do Fornecedor</legend>
+                    <legend>Dados da Empresa</legend>
                     
                     <div class="form-row">
                         <div class="form-group form-group-small">
@@ -80,14 +80,18 @@
                     <legend>Contato Telefônico</legend>
                     
                     <div class="form-row">
-                        <div class="form-group">
-                            <label for="tel-tipo">Tipo <abbr title="Obrigatório">*</abbr></label>
-                            <select id="tel-tipo" name="tipoTelefone" class="form-control" required>
-                                <option value="" disabled selected>Selecione...</option>
-                                <option value="Comercial">Comercial</option>
-                                <option value="Celular">Celular</option>
-                                <option value="Fixo">Fixo</option>
-                            </select>
+                        <div class="form-group custom-select-container">
+                            <label>Tipo <abbr title="Obrigatório">*</abbr></label>
+                            <div class="custom-select" tabindex="0">
+                                <span class="select-value">Selecione...</span>
+                                <input type="hidden" name="tipoTelefone" required>
+                                <ul class="select-options">
+                                    <li class="option disabled">Selecione...</li>
+                                    <li class="option" data-value="Comercial">Comercial</li>
+                                    <li class="option" data-value="Celular">Celular</li>
+                                    <li class="option" data-value="Fixo">Fixo</li>
+                                </ul>
+                            </div>
                         </div>
 
                         <div class="form-group form-group-small">
@@ -106,16 +110,20 @@
                     <legend>Endereço Principal</legend>
                     
                     <div class="form-row">
-                        <div class="form-group">
-                            <label for="end-tipo">Tipo Logradouro <abbr title="Obrigatório">*</abbr></label>
-                            <select id="end-tipo" name="tipoLogradouro" class="form-control" required>
-                                <option value="" disabled selected>Selecione...</option>
-                                <option value="Rua">Rua</option>
-                                <option value="Avenida">Avenida</option>
-                                <option value="Rodovia">Rodovia</option>
-                                <option value="Praça">Praça</option>
-                                <option value="Estrada">Estrada</option>
-                            </select>
+                        <div class="form-group custom-select-container">
+                            <label>Tipo Logradouro <abbr title="Obrigatório">*</abbr></label>
+                            <div class="custom-select" tabindex="0">
+                                <span class="select-value">Selecione...</span>
+                                <input type="hidden" name="tipoLogradouro" required>
+                                <ul class="select-options">
+                                    <li class="option disabled">Selecione...</li>
+                                    <li class="option" data-value="Rua">Rua</li>
+                                    <li class="option" data-value="Avenida">Avenida</li>
+                                    <li class="option" data-value="Rodovia">Rodovia</li>
+                                    <li class="option" data-value="Praça">Praça</li>
+                                    <li class="option" data-value="Estrada">Estrada</li>
+                                </ul>
+                            </div>
                         </div>
 
                         <div class="form-group form-group-large">
@@ -154,23 +162,31 @@
                     </div>
 
                     <div class="form-row">
-                        <div class="form-group">
-                            <label for="end-estado">Estado <abbr title="Obrigatório">*</abbr></label>
-                            <select id="end-estado" name="estadoEndereco" class="form-control" required>
-                                <option value="" disabled selected>Selecione...</option>
-                                <option value="SP">São Paulo</option>
-                                <option value="RJ">Rio de Janeiro</option>
-                                <option value="MG">Minas Gerais</option>
-                                <option value="PR">Paraná</option>
-                            </select>
+                        <div class="form-group custom-select-container">
+                            <label>Estado <abbr title="Obrigatório">*</abbr></label>
+                            <div class="custom-select" tabindex="0">
+                                <span class="select-value">Selecione...</span>
+                                <input type="hidden" name="estadoEndereco" required>
+                                <ul class="select-options">
+                                    <li class="option disabled">Selecione...</li>
+                                    <li class="option" data-value="SP">São Paulo</li>
+                                    <li class="option" data-value="RJ">Rio de Janeiro</li>
+                                    <li class="option" data-value="MG">Minas Gerais</li>
+                                    <li class="option" data-value="PR">Paraná</li>
+                                </ul>
+                            </div>
                         </div>
 
-                        <div class="form-group">
-                            <label for="end-pais">País <abbr title="Obrigatório">*</abbr></label>
-                            <select id="end-pais" name="paisEndereco" class="form-control" required>
-                                <option value="" disabled selected>Selecione...</option>
-                                <option value="BR">Brasil</option>
-                            </select>
+                        <div class="form-group custom-select-container">
+                            <label>País <abbr title="Obrigatório">*</abbr></label>
+                            <div class="custom-select" tabindex="0">
+                                <span class="select-value">Selecione...</span>
+                                <input type="hidden" name="paisEndereco" required>
+                                <ul class="select-options">
+                                    <li class="option disabled">Selecione...</li>
+                                    <li class="option" data-value="BR">Brasil</li>
+                                </ul>
+                            </div>
                         </div>
                     </div>
                 </fieldset>
@@ -182,5 +198,7 @@
             </form>
         </section>
     </main>
+
+    <script src="script.js"></script>
 </body>
 </html>

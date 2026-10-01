@@ -1,5 +1,5 @@
 /* =========================================
-   LAYOUT DO FORMULÁRIO (DINÂMICO)
+   LAYOUT DO FORMULÁRIO (OUSADO & DINÂMICO)
    ========================================= */
 .form-section {
     background-color: var(--cor-fundo-secao);
@@ -58,6 +58,7 @@
     margin-top: 10px;
     padding-top: 0;
 }
+
 .form-fieldset:first-of-type::before {
     display: none;
 }
@@ -90,7 +91,7 @@
 .form-group-large { flex: 2; }
 
 /* =========================================
-   ESTILIZAÇÃO E ANIMAÇÃO DE INPUTS
+   ESTILIZAÇÃO DE INPUTS PADRÕES
    ========================================= */
 label {
     font-size: 0.9rem;
@@ -120,27 +121,143 @@ abbr[title="Obrigatório"] {
 }
 
 .form-control::placeholder {
-    color: #B8B0AA;
+    color: var(--cor-texto-secundario);
+    opacity: 0.6;
     font-weight: 400;
 }
 
 .form-control:hover {
-    background-color: #F0EBE6;
+    background-color: var(--cor-fundo-tela);
 }
 
 .form-control:focus {
     outline: none;
     border-color: var(--cor-laranja-destaque);
-    background-color: #FFFFFF;
+    background-color: var(--cor-fundo-secao);
     box-shadow: 0 6px 16px rgba(230, 122, 0, 0.12);
     transform: translateY(-2px);
 }
 
 .form-control[readonly] {
-    background-color: #E8E3DF;
+    background-color: var(--cor-borda);
     color: var(--cor-texto-secundario);
     box-shadow: none;
     cursor: not-allowed;
+}
+
+/* =========================================
+   SELECT CUSTOMIZADO (COM VARIÁVEIS GLOBAIS)
+   ========================================= */
+.custom-select-container {
+    position: relative;
+    z-index: 10; 
+}
+
+.custom-select-container:focus-within {
+    z-index: 100;
+}
+
+.custom-select {
+    padding: 14px 18px;
+    border: 2px solid transparent;
+    border-radius: 8px;
+    font-size: 1rem;
+    font-weight: 500;
+    color: var(--cor-marrom-escuro);
+    background-color: var(--cor-fundo-input);
+    cursor: pointer;
+    position: relative;
+    outline: none;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    user-select: none;
+    box-shadow: inset 0 2px 4px rgba(0,0,0,0.02);
+}
+
+.custom-select:hover {
+    background-color: var(--cor-fundo-tela);
+}
+
+.custom-select:focus, 
+.custom-select.active {
+    border-color: var(--cor-laranja-destaque);
+    background-color: var(--cor-fundo-secao);
+    box-shadow: 0 6px 16px rgba(230, 122, 0, 0.12);
+    transform: translateY(-2px);
+    padding: 14px 18px;
+}
+
+.custom-select::after {
+    content: "▼";
+    position: absolute;
+    right: 18px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 12px;
+    color: var(--cor-texto-principal);
+    pointer-events: none;
+    transition: transform 0.3s ease;
+}
+
+.custom-select.active::after {
+    transform: translateY(-50%) rotate(180deg);
+}
+
+.select-value {
+    display: block;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    padding-right: 20px;
+}
+
+.select-options {
+    display: none;
+    position: absolute;
+    top: calc(100% + 8px);
+    left: 0;
+    right: 0;
+    background: var(--cor-fundo-secao);
+    border: 1px solid var(--cor-borda);
+    border-radius: 8px;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+    list-style: none;
+    margin: 0;
+    padding: 5px; 
+    z-index: 50;
+    max-height: 250px;
+    overflow-y: auto;
+}
+
+.custom-select.active .select-options {
+    display: block;
+    animation: fadeInDown 0.2s ease forwards;
+}
+
+@keyframes fadeInDown {
+    from { opacity: 0; transform: translateY(-10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.option {
+    padding: 10px 15px;
+    color: var(--cor-texto-principal);
+    background-color: transparent;
+    cursor: pointer;
+    font-size: 0.95rem;
+    border-radius: 4px;
+    transition: background-color 0.2s, color 0.2s;
+}
+
+.option.disabled {
+    color: var(--cor-texto-secundario);
+    opacity: 0.6;
+    pointer-events: none;
+}
+
+.option:hover, 
+.option.selected {
+    background-color: var(--cor-laranja-destaque);
+    color: var(--cor-texto-claro);
 }
 
 /* =========================================
@@ -169,11 +286,10 @@ abbr[title="Obrigatório"] {
 
 .btn-primary {
     background-color: var(--cor-vermelho-destaque);
-    color: #FFFFFF;
+    color: var(--cor-texto-claro);
     box-shadow: 0 4px 15px rgba(138, 37, 37, 0.2);
 }
 
-/* Efeito de brilho ao passar o mouse */
 .btn-primary::after {
     content: '';
     position: absolute;

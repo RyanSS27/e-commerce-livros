@@ -1,18 +1,17 @@
+/* global.css */
 :root {
-    --cor-fundo-tela: #f5f3f2; 
+    --cor-fundo-tela: #F2EBE5; 
     --cor-fundo-secao: #FFFFFF;
     --cor-borda: #E3D9D1;
     --cor-fundo-input: #F7F5F2;
     
-
     --cor-marrom-escuro: #1A0F0A; 
-    --cor-header-bg: rgba(19, 11, 7, 0.95);
+    --cor-header-bg: rgba(26, 15, 10, 0.95);
     --cor-texto-principal: #2E2521;
     --cor-texto-secundario: #857871;
     --cor-texto-claro: #F9F8F6;
     --cor-texto-header-muted: #A39993;
     
-
     --cor-vermelho-destaque: #8A2525;
     --cor-vermelho-hover: #631717;
     --cor-laranja-destaque: #E67A00;
@@ -39,7 +38,7 @@ body {
 }
 
 /* =========================================
-   CABEÇALHO GLOBAL (HEADER) & ANIMAÇÕES
+   CABEÇALHO GLOBAL (HEADER)
    ========================================= */
 .site-header {
     background-color: var(--cor-header-bg);
@@ -78,7 +77,6 @@ body {
     gap: 35px;
 }
 
-/* Animação ousada na Navegação */
 .site-nav a {
     text-decoration: none;
     color: var(--cor-texto-header-muted);
