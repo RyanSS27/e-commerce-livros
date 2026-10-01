@@ -12,21 +12,29 @@
     <header class="site-header">
         <div class="header-container">
             <div class="site-branding">
-                <h1>E-commerce <span>de Livros</span></h1>
+                <h1>E-commerce <span>Livros</span></h1>
             </div>
-            
+
+
             <nav class="site-nav">
                 <ul>
                     <li><a href="#">Início</a></li>
                     <li><a href="#">Livros</a></li>
-                    <li><a href="#">Clientes</a></li>
-                    <li><a href="#">Vendas</a></li>
-                    <li><a href="#" class="active">Fornecedores</a></li>
+                    <li class="dropdown">
+                        <a href="#" class="dropdown-toggle">Fornecedores</a>
+                        <ul class="submenu">
+                            <li><a href="form-busca.html">Tela de Busca</a></li>
+                            <li><a href="resultado-busca.html">Resultado da Busca</a></li>
+                            <li><a href="form-fornecedores.html">Cadastrar Fornecedor</a></li>
+                            <li><a href="alterar-fornecedor.html">Inativar/Ativar Fornecedor</a></li>
+                        </ul>
+                    </li>
                 </ul>
             </nav>
 
             <div class="user-profile">
-                <img src="https://via.placeholder.com/150/FAFAFA/24140E?text=CM" alt="Foto de Carlos Mendes" class="user-avatar">
+                <div class="user-avatar"></div>
+
                 <div class="user-info">
                     <span class="user-name">Carlos Mendes</span>
                     <span class="user-role">Administrador</span>
