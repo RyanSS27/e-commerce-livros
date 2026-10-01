@@ -1,0 +1,186 @@
+<!-- index.html -->
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Novo Fornecedor - Cadastro</title>
+    <link rel="stylesheet" href="global.css">
+    <link rel="stylesheet" href="form-fornecedores.css">
+</head>
+<body>
+    <header class="site-header">
+        <div class="header-container">
+            <div class="site-branding">
+                <h1>E-commerce <span>de Livros</span></h1>
+            </div>
+            
+            <nav class="site-nav">
+                <ul>
+                    <li><a href="#">Início</a></li>
+                    <li><a href="#">Livros</a></li>
+                    <li><a href="#">Clientes</a></li>
+                    <li><a href="#">Vendas</a></li>
+                    <li><a href="#" class="active">Fornecedores</a></li>
+                </ul>
+            </nav>
+
+            <div class="user-profile">
+                <img src="https://via.placeholder.com/150/FAFAFA/24140E?text=CM" alt="Foto de Carlos Mendes" class="user-avatar">
+                <div class="user-info">
+                    <span class="user-name">Carlos Mendes</span>
+                    <span class="user-role">Administrador</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        <section class="form-section">
+            <header class="section-header">
+                <h2>Cadastro de Fornecedor</h2>
+                <p class="instrucoes">Campos marcados com <abbr title="Obrigatório">*</abbr> são obrigatórios.</p>
+            </header>
+
+            <form class="form-cadastro" action="#" method="POST">
+                <fieldset class="form-fieldset">
+                    <legend>Dados do Fornecedor</legend>
+                    
+                    <div class="form-row">
+                        <div class="form-group form-group-small">
+                            <label for="codigo">Código</label>
+                            <input type="text" id="codigo" name="codigo" class="form-control" maxlength="10" readonly placeholder="(gerado)">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="cnpj">CNPJ <abbr title="Obrigatório">*</abbr></label>
+                            <input type="text" id="cnpj" name="cnpj" class="form-control" maxlength="18" required pattern="\d{2}\.\d{3}\.\d{3}/\d{4}-\d{2}" placeholder="00.000.000/0000-00">
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="razao-social">Razão Social <abbr title="Obrigatório">*</abbr></label>
+                            <input type="text" id="razao-social" name="razaoSocial" class="form-control" maxlength="100" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="nome-fantasia">Nome Fantasia <abbr title="Obrigatório">*</abbr></label>
+                            <input type="text" id="nome-fantasia" name="nomeFantasia" class="form-control" maxlength="60" required>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="email">E-mail <abbr title="Obrigatório">*</abbr></label>
+                        <input type="email" id="email" name="email" class="form-control" maxlength="100" required placeholder="contato@empresa.com.br">
+                    </div>
+                </fieldset>
+
+                <fieldset class="form-fieldset">
+                    <legend>Contato Telefônico</legend>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="tel-tipo">Tipo <abbr title="Obrigatório">*</abbr></label>
+                            <select id="tel-tipo" name="tipoTelefone" class="form-control" required>
+                                <option value="" disabled selected>Selecione...</option>
+                                <option value="Comercial">Comercial</option>
+                                <option value="Celular">Celular</option>
+                                <option value="Fixo">Fixo</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group form-group-small">
+                            <label for="tel-ddd">DDD <abbr title="Obrigatório">*</abbr></label>
+                            <input type="text" id="tel-ddd" name="ddd" class="form-control" maxlength="2" pattern="\d{2}" title="Informe 2 dígitos numéricos" required placeholder="00">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="tel-numero">Número <abbr title="Obrigatório">*</abbr></label>
+                            <input type="text" id="tel-numero" name="numeroTelefone" class="form-control" maxlength="9" pattern="\d{8,9}" title="Informe de 8 a 9 dígitos numéricos" required placeholder="000000000">
+                        </div>
+                    </div>
+                </fieldset>
+
+                <fieldset class="form-fieldset">
+                    <legend>Endereço Principal</legend>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="end-tipo">Tipo Logradouro <abbr title="Obrigatório">*</abbr></label>
+                            <select id="end-tipo" name="tipoLogradouro" class="form-control" required>
+                                <option value="" disabled selected>Selecione...</option>
+                                <option value="Rua">Rua</option>
+                                <option value="Avenida">Avenida</option>
+                                <option value="Rodovia">Rodovia</option>
+                                <option value="Praça">Praça</option>
+                                <option value="Estrada">Estrada</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group form-group-large">
+                            <label for="end-logradouro">Logradouro <abbr title="Obrigatório">*</abbr></label>
+                            <input type="text" id="end-logradouro" name="logradouro" class="form-control" maxlength="100" required>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group form-group-small">
+                            <label for="end-numero">Número <abbr title="Obrigatório">*</abbr></label>
+                            <input type="text" id="end-numero" name="numeroEndereco" class="form-control" maxlength="10" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="end-complemento">Complemento</label>
+                            <input type="text" id="end-complemento" name="complemento" class="form-control" maxlength="60" placeholder="Sala, Andar, Galpão (Opcional)">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="end-bairro">Bairro <abbr title="Obrigatório">*</abbr></label>
+                            <input type="text" id="end-bairro" name="bairro" class="form-control" maxlength="60" required>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="end-cep">CEP <abbr title="Obrigatório">*</abbr></label>
+                            <input type="text" id="end-cep" name="cep" class="form-control" maxlength="8" pattern="\d{8}" title="Informe 8 dígitos numéricos" required placeholder="00000000">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="end-cidade">Cidade <abbr title="Obrigatório">*</abbr></label>
+                            <input type="text" id="end-cidade" name="cidadeEndereco" class="form-control" maxlength="60" required>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="end-estado">Estado <abbr title="Obrigatório">*</abbr></label>
+                            <select id="end-estado" name="estadoEndereco" class="form-control" required>
+                                <option value="" disabled selected>Selecione...</option>
+                                <option value="SP">São Paulo</option>
+                                <option value="RJ">Rio de Janeiro</option>
+                                <option value="MG">Minas Gerais</option>
+                                <option value="PR">Paraná</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="end-pais">País <abbr title="Obrigatório">*</abbr></label>
+                            <select id="end-pais" name="paisEndereco" class="form-control" required>
+                                <option value="" disabled selected>Selecione...</option>
+                                <option value="BR">Brasil</option>
+                            </select>
+                        </div>
+                    </div>
+                </fieldset>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">Salvar Fornecedor</button>
+                    <button type="button" class="btn btn-secondary">Cancelar</button>
+                </div>
+            </form>
+        </section>
+    </main>
+</body>
+</html>
