@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manter Cadastro de Fornecedores</title>
+
+    <link rel="stylesheet" href="global.css">
+    <link rel="stylesheet" href="form-fornecedores.css">
+</head>
+
+<body>
+
+    <header class="site-header">
+        <div class="header-container">
+            <div class="site-branding">
+                <h1>E-commerce <span>Livros</span></h1>
+            </div>
+
+
+            <nav class="site-nav">
+                <ul>
+                    <li><a href="#">Início</a></li>
+                    <li><a href="#">Livros</a></li>
+                    <li class="dropdown">
+                        <a href="#" class="dropdown-toggle">Fornecedores</a>
+                        <ul class="submenu">
+                            <li><a href="form-busca.html">Tela de Busca</a></li>
+                            <li><a href="resultado-busca.html">Resultado da Busca</a></li>
+                            <li><a href="form-fornecedores.html">Cadastrar Fornecedor</a></li>
+                            <li><a href="alterar-fornecedor.html">Inativar/Ativar Fornecedor</a></li>
+                        </ul>
+                    </li>
+                </ul>
+            </nav>
+
+            <div class="user-profile">
+                <div class="user-avatar"></div>
+
+                <div class="user-info">
+                    <span class="user-name">Carlos Mendes</span>
+                    <span class="user-role">Administrador</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+
+        <div
+            style="display: flex; gap: 15px; margin-bottom: 20px; justify-content: center; background: var(--cor-borda); padding: 15px; border-radius: 8px;">
+            <button class="btn btn-secondary" onclick="alternarModo('inativar')">Testar Inativação</button>
+            <button class="btn btn-secondary" onclick="alternarModo('ativar')">Testar Ativação</button>
+        </div>
+
+        <section class="form-section">
+            <div class="section-header"
+                style="display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap;">
+                <h2 id="titulo-pagina">Inativar Fornecedor</h2>
+
+                <p class="instrucoes">Fornecedor: <strong>F0003 Leitura Distribuidora Ltda</strong></p>
+            </div>
+
+            <form id="form-operacao" onsubmit="confirmarOperacao(event)">
+                <fieldset class="form-fieldset">
+                    <div class="form-row">
+                        <div class="form-group custom-select-container">
+
+                            <label>Categoria <abbr title="Obrigatório">*</abbr></label>
+                            <div class="custom-select" tabindex="0">
+                                <span class="select-value" id="categoria-display">Selecione</span>
+                                <input type="hidden" id="categoria-input" name="categoria" required>
+
+                                <ul class="select-options" id="categoria-options">
+                                    <!-- Opções de Inativação -->
+                                    <li class="option" data-value="encerrou" data-modo="inativar">Encerramento de
+                                        Atividades</li>
+                                    <li class="option" data-value="qualidade" data-modo="inativar">Problemas de
+                                        Qualidade</li>
+                                    <li class="option" data-value="prazo" data-modo="inativar">Descumprimento de Prazo
+                                    </li>
+
+                                    <!-- Opções de Ativação -->
+                                    <li class="option" data-value="regularizado" data-modo="ativar"
+                                        style="display: none;">Pendências Regularizadas</li>
+                                    <li class="option" data-value="renegociacao" data-modo="ativar"
+                                        style="display: none;">Renegociação de Contrato</li>
+                                    <li class="option" data-value="nova_direcao" data-modo="ativar"
+                                        style="display: none;">Nova Direção/Gestão</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <!-- Campo Justificativa[cite: 1] -->
+                            <label for="justificativa">Justificativa <abbr title="Obrigatório">*</abbr></label>
+                            <textarea id="justificativa" class="form-control" rows="5" maxlength="255"
+                                placeholder="Digite a justificativa detalhada..." required></textarea>
+                        </div>
+                    </div>
+                </fieldset>
+
+                <!-- Botões de ação[cite: 1, 3] -->
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary" onclick="cancelar()">Cancelar</button>
+                    <button type="submit" class="btn btn-primary" id="btn-confirmar">Confirmar</button>
+                </div>
+            </form>
+        </section>
+    </main>
+
+    <!-- Consumindo o JS original do projeto[cite: 5] -->
+    <script src="script.js"></script>
+
+    <!-- Lógica de protótipo chumbada para simular a troca de tela[cite: 1] -->
+    <script>
+        function alternarModo(modo) {
+            const titulo = document.getElementById('titulo-pagina');
+            const opcoes = document.querySelectorAll('.option');
+            const displayValor = document.getElementById('categoria-display');
+            const inputOculto = document.getElementById('categoria-input');
+            const textarea = document.getElementById('justificativa');
+
+            // Alterna o título[cite: 1]
+            titulo.textContent = modo === 'inativar' ? 'Inativar Fornecedor' : 'Ativar Fornecedor';
+
+            // Reseta os campos ao trocar de modo
+            displayValor.textContent = 'Selecione';
+            inputOculto.value = '';
+            textarea.value = '';
+
+            // Oculta/Exibe as categorias do select baseando-se no atributo data-modo
+            opcoes.forEach(opcao => {
+                opcao.classList.remove('selected'); // Remove a seleção anterior
+                if (opcao.getAttribute('data-modo') === modo) {
+                    opcao.style.display = 'block';
+                } else {
+                    opcao.style.display = 'none';
+                }
+            });
+        }
+
+        function confirmarOperacao(event) {
+            event.preventDefault();
+            const categoria = document.getElementById('categoria-input').value;
+            const justificativa = document.getElementById('justificativa').value;
+
+            // Validação simples (E4)[cite: 1]
+            if (!categoria) {
+                alert('Por favor, selecione uma categoria.');
+                return;
+            }
+
+            if (!justificativa) {
+                alert('A justificativa é obrigatória.');
+                return;
+            }
+
+            // (A4.5 / A5.5)[cite: 1]
+            alert('Operação registrada com sucesso!');
+            cancelar();
+        }
+
+        function cancelar() {
+            alert('Redirecionando de volta para a tela de busca...');
+        }
+    </script>
+</body>
+
+</html>
