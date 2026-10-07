@@ -59,7 +59,7 @@
                 style="display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap;">
                 <h2 id="titulo-pagina">Inativar Fornecedor</h2>
 
-                <p class="instrucoes">Fornecedor: <strong>F0003 Leitura Distribuidora Ltda</strong></p>
+                <p class="instrucoes">Fornecedor: <strong id="fornecedor-resumo">F0003 Leitura Distribuidora Ltda</strong></p>
             </div>
 
             <form id="form-operacao" onsubmit="confirmarOperacao(event)">
@@ -114,6 +114,7 @@
 
     <!-- Consumindo o JS original do projeto[cite: 5] -->
     <script src="script.js"></script>
+    <script src="fornecedores-dados.js"></script>
 
     <!-- Lógica de protótipo chumbada para simular a troca de tela[cite: 1] -->
     <script>
@@ -165,8 +166,28 @@
         }
 
         function cancelar() {
-            alert('Redirecionando de volta para a tela de busca...');
+            if (window.CadastroFornecedores) {
+                window.location.href = window.CadastroFornecedores.urlDeVoltaDaTela(window.location.search);
+                return;
+            }
+            window.location.href = 'form-busca.html';
         }
+
+        document.addEventListener('DOMContentLoaded', function () {
+            var params = new URLSearchParams(window.location.search);
+            var modo = params.get('modo') === 'ativar' ? 'ativar' : 'inativar';
+            var codigo = params.get('codigo');
+
+            if (codigo && window.CadastroFornecedores) {
+                var fornecedor = window.CadastroFornecedores.obterFornecedorPorCodigo(codigo);
+                var resumo = document.getElementById('fornecedor-resumo');
+                if (fornecedor && resumo) {
+                    resumo.textContent = fornecedor.codigo + ' ' + fornecedor.razaoSocial;
+                }
+            }
+
+            alternarModo(modo);
+        });
     </script>
 </body>
 
