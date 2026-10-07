@@ -46,7 +46,7 @@
     <main class="container">
         <section class="form-section">
             <header class="section-header">
-                <h2>Cadastro de Fornecedor</h2>
+                <h2 id="titulo-cadastro">Cadastro de Fornecedor</h2>
                 <p class="instrucoes">Campos marcados com <abbr title="Obrigatório">*</abbr> são obrigatórios.</p>
             </header>
 
@@ -81,6 +81,13 @@
                     <div class="form-group">
                         <label for="email">E-mail <abbr title="Obrigatório">*</abbr></label>
                         <input type="email" id="email" name="email" class="form-control" maxlength="100" required placeholder="contato@empresa.com.br">
+                    </div>
+
+                    <div class="form-row" id="grupo-status" hidden>
+                        <div class="form-group form-group-small">
+                            <label for="status-fornecedor">Status</label>
+                            <input type="text" id="status-fornecedor" name="statusFornecedor" class="form-control" readonly>
+                        </div>
                     </div>
                 </fieldset>
 
@@ -200,13 +207,15 @@
                 </fieldset>
 
                 <div class="form-actions">
-                    <button type="submit" class="btn btn-primary">Salvar Fornecedor</button>
-                    <button type="button" class="btn btn-secondary">Cancelar</button>
+                    <button type="submit" id="btn-salvar" class="btn btn-primary">Salvar Fornecedor</button>
+                    <button type="button" id="btn-cancelar" class="btn btn-secondary">Cancelar</button>
                 </div>
             </form>
         </section>
     </main>
 
     <script src="script.js"></script>
+    <script src="fornecedores-dados.js"></script>
+    <script src="tela-cadastro.js"></script>
 </body>
 </html>
