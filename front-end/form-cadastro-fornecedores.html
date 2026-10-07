@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cadastrar fornecedor</title>
+</head>
+
+<body>
+    <header>
+        <div>
+            <h1>E-commerce Livros</h1>
+            <span>Carlos Mendes</span>
+            <span>Administrador</span>
+        </div>
+    </header>
+    <section>
+        <header>
+            <h2>Cadastro de Fornecedor</h2>
+        </header>
+
+        <form>
+            <div>
+                <p>Campos marcados com <abbr title="Obrigatório">*</abbr> são obrigatórios.</p>
+            </div>
+
+            <fieldset>
+                <legend>Dados do Fornecedor</legend>
+
+                <div>
+                    <label for="codigo">Código:</label>
+                    <input type="text" id="codigo" name="codigo" maxlength="10" readonly placeholder="(gerado)">
+                </div>
+
+                <div>
+                    <label for="cnpj">CNPJ: <abbr title="Obrigatório">*</abbr></label>
+                    <input type="text" id="cnpj" name="cnpj" maxlength="18" required
+                        pattern="\d{2}\.\d{3}\.\d{3}/\d{4}-\d{2}" placeholder="00.000.000/0000-00">
+                </div>
+
+                <div>
+                    <label for="razao-social">Razão Social: <abbr title="Obrigatório">*</abbr></label>
+                    <input type="text" id="razao-social" name="razaoSocial" maxlength="100" required>
+                </div>
+
+                <div>
+                    <label for="nome-fantasia">Nome Fantasia: <abbr title="Obrigatório">*</abbr></label>
+
+                    <input type="text" id="nome-fantasia" name="nomeFantasia" maxlength="60" required>
+                </div>
+
+                <div>
+                    <label for="email">E-mail: <abbr title="Obrigatório">*</abbr></label>
+                    <input type="email" id="email" name="email" maxlength="100" required>
+                </div>
+            </fieldset>
+
+            <fieldset>
+
+                <legend>Telefone</legend>
+
+                <div>
+                    <label for="tel-tipo">Tipo: <abbr title="Obrigatório">*</abbr></label>
+
+                    <select id="tel-tipo" name="tipoTelefone" required>
+                        <option value="">Selecione...</option>
+                        <option value="Comercial">Comercial</option>
+                        <option value="Celular">Celular</option>
+                        <option value="Fixo">Fixo</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label for="tel-ddd">DDD: <abbr title="Obrigatório">*</abbr></label>
+
+                    <input type="text" id="tel-ddd" name="ddd" maxlength="2" pattern="\d{2}"
+                        title="Informe 2 dígitos numéricos" required>
+                </div>
+
+                <div>
+                    <label for="tel-numero">Número: <abbr title="Obrigatório">*</abbr></label>
+
+                    <input type="text" id="tel-numero" name="numeroTelefone" maxlength="9" pattern="\d{8,9}"
+                        title="Informe de 8 a 9 dígitos numéricos" required>
+                </div>
+            </fieldset>
+
+            <fieldset>
+
+                <legend>Endereço</legend>
+
+                <div>
+                    <label for="end-tipo">Tipo Logradouro: <abbr title="Obrigatório">*</abbr></label>
+
+                    <select id="end-tipo" name="tipoLogradouro" required>
+                        <option value="">Selecione...</option>
+                        <option value="Rua">Rua</option>
+                        <option value="Avenida">Avenida</option>
+                        <option value="Rodovia">Rodovia</option>
+                        <option value="Praça">Praça</option>
+                        <option value="Estrada">Estrada</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label for="end-logradouro">Logradouro: <abbr title="Obrigatório">*</abbr></label>
+
+                    <input type="text" id="end-logradouro" name="logradouro" maxlength="100" required>
+                </div>
+
+                <div>
+                    <label for="end-numero">Número: <abbr title="Obrigatório">*</abbr></label>
+
+                    <input type="text" id="end-numero" name="numeroEndereco" maxlength="10" required>
+                </div>
+
+                <div>
+                    <label for="end-complemento">Complemento:</label>
+
+                    <input type="text" id="end-complemento" name="complemento" maxlength="60">
+                </div>
+
+                <div>
+                    <label for="end-bairro">Bairro: <abbr title="Obrigatório">*</abbr></label>
+
+                    <input type="text" id="end-bairro" name="bairro" maxlength="60" required>
+                </div>
+
+                <div>
+                    <label for="end-cep">CEP: <abbr title="Obrigatório">*</abbr></label>
+
+                    <input type="text" id="end-cep" name="cep" maxlength="8" pattern="\d{8}"
+                        title="Informe 8 dígitos numéricos" required>
+                </div>
+
+                <div>
+                    <label for="end-cidade">Cidade: <abbr title="Obrigatório">*</abbr></label>
+
+                    <input type="text" id="end-cidade" name="cidadeEndereco" maxlength="60" required>
+                </div>
+
+                <div>
+                    <label for="end-estado">Estado: <abbr title="Obrigatório">*</abbr></label>
+
+                    <select id="end-estado" name="estadoEndereco" required>
+                        <option value="">Selecione...</option>
+                        <option value="SP">São Paulo</option>
+                        <option value="RJ">Rio de Janeiro</option>
+                        <option value="MG">Minas Gerais</option>
+                        <option value="PR">Paraná</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label for="end-pais">País: <abbr title="Obrigatório">*</abbr></label>
+
+                    <select id="end-pais" name="paisEndereco" required>
+                        <option value="">Selecione...</option>
+                        <option value="BR">Brasil</option>
+                    </select>
+                </div>
+            </fieldset>
+
+            <div>
+                <button type="submit">Salvar</button>
+                <button type="button">Cancelar</button>
+            </div>
+        </form>
+    </section>
+</body>
+
+</html>
