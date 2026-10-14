@@ -17,12 +17,12 @@ abstract class Endereco {
     # bairro : String
     # cep : String
     # cidade : String
-    + AtualizarDados(logradouro: String, numero: String, bairro: String, cep: String, cidade: String, estado: Estado, pais: Pais, tipoLogradouro: TipoLogradouro) : void
+    + AtualizarDados(logradouro: String, numero: String, bairro: String, cep: String,\n cidade: String, estado: Estado, pais: Pais, tipoLogradouro: TipoLogradouro) : void
 }
 
 class EnderecoFornecedor {
     - complemento : String
-    + AtualizarEnderecoFornecedor(logradouro: String, numero: String, complemento: String, bairro: String, cep: String, cidade: String, estado: Estado, pais: Pais, tipoLogradouro: TipoLogradouro) : void
+    + AtualizarEnderecoFornecedor(logradouro: String, numero: String,\n complemento: String, bairro: String, cep: String,cidade: String,\nestado: Estado, pais: Pais, tipoLogradouro: TipoLogradouro) : void
 }
 
 class Fornecedor {
@@ -33,7 +33,7 @@ class Fornecedor {
     - cnpj : String
     - email : String
     - statusAtual : String
-    + AtualizarDadosCadastrais(razaoSocial: String, nomeFantasia: String, cnpj: String, email: String, telefone: Telefone, endereco: EnderecoFornecedor) : void
+    + AtualizarDadosCadastrais(razaoSocial: String, nomeFantasia: String, cnpj: String,\n email: String, telefone: Telefone, endereco: EnderecoFornecedor) : void
     + Inativar(categoria: Categoria, justificativa: String, usuario: Usuario) : void
     + Ativar(categoria: Categoria, justificativa: String, usuario: Usuario) : void
 }
