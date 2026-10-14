@@ -1,6 +1,6 @@
 using ECommerceAPI.Dominio.ExcecoesDominio;
 
-namespace ECommerceAPI.Dominio.Entities.Telefone;
+namespace ECommerceAPI.Dominio.Entities;
 
 public class Categoria
 {

@@ -1,8 +1,7 @@
+using System.Text.RegularExpressions;
 using ECommerceAPI.Dominio.ExcecoesDominio;
 
-namespace ECommerceAPI.Dominio.Entities.Telefone;
-
-using System.Text.RegularExpressions;
+namespace ECommerceAPI.Dominio.Entities.Contato;
 
 public class Telefone
 {

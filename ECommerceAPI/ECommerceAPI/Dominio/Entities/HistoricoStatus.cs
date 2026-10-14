@@ -1,4 +1,3 @@
-using ECommerceAPI.Dominio.Entities.Telefone;
 using ECommerceAPI.Dominio.ExcecoesDominio;
 
 namespace ECommerceAPI.Dominio.Entities;
