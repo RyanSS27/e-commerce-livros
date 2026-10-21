@@ -1,6 +1,6 @@
 using ECommerceAPI.Dominio.Entities;
 
-namespace ECommerceAPI.Dominio.Entities;
+namespace ECommerceAPI.Dominio.Interfaces;
 
 public interface IInativavel
 {

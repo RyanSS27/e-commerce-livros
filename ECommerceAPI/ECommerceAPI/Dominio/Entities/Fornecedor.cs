@@ -2,6 +2,7 @@ using System.Text.RegularExpressions;
 using ECommerceAPI.Dominio.Entities.Contato;
 using ECommerceAPI.Dominio.Entities.Endereco;
 using ECommerceAPI.Dominio.ExcecoesDominio;
+using ECommerceAPI.Dominio.Interfaces;
 
 namespace ECommerceAPI.Dominio.Entities;
 
