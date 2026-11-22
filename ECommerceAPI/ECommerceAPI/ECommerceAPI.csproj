@@ -17,11 +17,8 @@
     </ItemGroup>
 
     <ItemGroup>
-      <Folder Include="Aplicacao\Dtos\" />
-      <Folder Include="Aplicacao\Filtros\" />
-      <Folder Include="Aplicacao\Servicos\" />
-      <Folder Include="Endpoints\Controllers\" />
-      <Folder Include="Endpoints\Middlewares\" />
+      <Folder Include="Aplicacao\" />
+      <Folder Include="Infraestrutura\" />
     </ItemGroup>
 
 </Project>
