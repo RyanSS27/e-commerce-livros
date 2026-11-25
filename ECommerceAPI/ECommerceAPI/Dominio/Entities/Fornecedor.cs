@@ -1,12 +1,12 @@
 using ECommerceAPI.Dominio.Comum;
+using ECommerceAPI.Dominio.Entities.Contatos;
 using ECommerceAPI.Dominio.Entities.Enderecos;
-using ECommerceAPI.Dominio.Entities.Telefones;
 using ECommerceAPI.Dominio.Enums;
 using ECommerceAPI.Dominio.Interfaces;
 
 namespace ECommerceAPI.Dominio.Entities;
 
-public sealed class Fornecedor : EntidadeDominio, IInativavel
+public sealed class Fornecedor : EntidadeAuditavel, IInativavel
 {
     private readonly List<Telefone> _telefones = [];
     private readonly List<HistoricoStatus> _historicosStatus = [];
@@ -17,6 +17,9 @@ public sealed class Fornecedor : EntidadeDominio, IInativavel
     public string Email { get; private set; } = string.Empty;
     public StatusFornecedor StatusAtual { get; private set; }
     public EnderecoFornecedor Endereco { get; private set; } = null!;
+
+    // Propriedade transitória (ignorar no EF Core) usada pela Strategy antes de efetivar a mudança de status
+    public MovimentacaoStatusPendente? MovimentacaoPendente { get; private set; }
 
     public IReadOnlyCollection<Telefone> Telefones => _telefones.AsReadOnly();
     public IReadOnlyCollection<HistoricoStatus> HistoricosStatus => _historicosStatus.AsReadOnly();
@@ -31,18 +34,20 @@ public sealed class Fornecedor : EntidadeDominio, IInativavel
         EnderecoFornecedor endereco,
         IEnumerable<Telefone> telefones)
     {
-        RazaoSocial = razaoSocial.Trim();
-        NomeFantasia = nomeFantasia.Trim();
-        Cnpj = cnpj.Trim();
-        Email = email.Trim();
+        RazaoSocial = razaoSocial?.Trim() ?? string.Empty;
+        NomeFantasia = nomeFantasia?.Trim() ?? string.Empty;
+        Cnpj = Normalizador.RemoverMascara(cnpj);
+        Email = email?.Trim() ?? string.Empty;
         Endereco = endereco;
-        _telefones.AddRange(telefones);
+
+        if (telefones is not null)
+            _telefones.AddRange(telefones);
     }
 
     // Usado pela Strategy DefinirStatusAtivo no fluxo de inclusão (P8.2)
     public void DefinirStatusInicialAtivo() => StatusAtual = StatusFornecedor.Ativo;
 
-    // Preserva o Id e o StatusAtual conforme regra do fluxo A3.1 e P8.2
+    // Preserva o Id, o StatusAtual e a instância rastreada de Endereco (fluxo A3.1 e P8.2)
     public void AtualizarDadosCadastrais(
         string razaoSocial,
         string nomeFantasia,
@@ -51,26 +56,68 @@ public sealed class Fornecedor : EntidadeDominio, IInativavel
         EnderecoFornecedor novoEndereco,
         IEnumerable<Telefone> novosTelefones)
     {
-        RazaoSocial = razaoSocial.Trim();
-        NomeFantasia = nomeFantasia.Trim();
-        Cnpj = cnpj.Trim();
-        Email = email.Trim();
-        Endereco = novoEndereco;
+        RazaoSocial = razaoSocial?.Trim() ?? string.Empty;
+        NomeFantasia = nomeFantasia?.Trim() ?? string.Empty;
+        Cnpj = Normalizador.RemoverMascara(cnpj);
+        Email = email?.Trim() ?? string.Empty;
+
+        if (Endereco is null)
+        {
+            Endereco = novoEndereco;
+        }
+        else if (novoEndereco is not null)
+        {
+            Endereco.Atualizar(
+                novoEndereco.TipoLogradouroId,
+                novoEndereco.Logradouro,
+                novoEndereco.Numero,
+                novoEndereco.Complemento,
+                novoEndereco.Bairro,
+                novoEndereco.Cep,
+                novoEndereco.Cidade,
+                novoEndereco.EstadoId,
+                novoEndereco.PaisId);
+        }
 
         _telefones.Clear();
-        _telefones.AddRange(novosTelefones);
+        if (novosTelefones is not null)
+            _telefones.AddRange(novosTelefones);
     }
 
-    public void Inativar(Categoria categoria, string justificativa, Usuario usuario)
+    // Prepara os dados para validação da Strategy ValidarMovimentacaoStatus sem alterar StatusAtual
+    public void DefinirMovimentacaoPendente(
+        TipoMovimentacaoStatus tipo,
+        Categoria? categoria,
+        string justificativa)
+    {
+        MovimentacaoPendente = new MovimentacaoStatusPendente(
+            tipo,
+            categoria,
+            justificativa?.Trim() ?? string.Empty);
+    }
+
+    public void Inativar(int categoriaId, string justificativa, int usuarioId)
     {
         StatusAtual = StatusFornecedor.Inativo;
-        _historicosStatus.Add(new HistoricoStatus(Id, TipoMovimentacaoStatus.Inativacao, categoria, justificativa, usuario));
+        MovimentacaoPendente = null;
+        _historicosStatus.Add(new HistoricoStatus(
+            Id,
+            TipoMovimentacaoStatus.Inativacao,
+            categoriaId,
+            justificativa,
+            usuarioId));
     }
 
-    public void Ativar(Categoria categoria, string justificativa, Usuario usuario)
+    public void Ativar(int categoriaId, string justificativa, int usuarioId)
     {
         StatusAtual = StatusFornecedor.Ativo;
-        _historicosStatus.Add(new HistoricoStatus(Id, TipoMovimentacaoStatus.Ativacao, categoria, justificativa, usuario));
+        MovimentacaoPendente = null;
+        _historicosStatus.Add(new HistoricoStatus(
+            Id,
+            TipoMovimentacaoStatus.Ativacao,
+            categoriaId,
+            justificativa,
+            usuarioId));
     }
 
     // Regra RN0086: somente fornecedores ativos podem entrar em estoque (RN0050)

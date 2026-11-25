@@ -1,0 +1,27 @@
+ECommerceLivros/
+├── .gitignore
+├── README.md
+├── ECommerceLivros.sln
+└── src/
+    ├── ECommerceLivros.Domain/                  # Núcleo puro (zero dependências externas)
+    │   ├── Common/                              # EntidadeDominio
+    │   ├── Entities/                            # Fornecedor, Endereco, EnderecoFornecedor, Telefone, HistoricoStatus, Usuario, RegistroAlteracoesAuditoria, DominiosFixos
+    │   ├── Enums/                               # StatusFornecedor, TipoMovimentacaoStatus
+    │   └── Interfaces/                          # IInativavel
+    │
+    ├── ECommerceLivros.Application/             # Regras de negócio, casos de uso e contratos
+    │   ├── DTOs/                                # Filtro, FiltroFornecedor, Resultado<T>
+    │   ├── Facades/                             # IFachada<T>, FornecedorFacade
+    │   ├── Interfaces/                          # IDAO<T>
+    │   └── Strategies/                          # IStrategy e implementações (ValidarDadosObrigatoriosFornecedor, ValidarCnpj, ValidarCnpjUnico, ValidarEmail, ValidarTelefones, ValidarEndereco, ValidarEnderecoFornecedor, ValidarMovimentacaoStatus, ComplementarDataCadastro, DefinirStatusAtivo)
+    │
+    ├── ECommerceLivros.Infrastructure/          # Persistência (EF Core 10 + MariaDB)
+    │   └── Persistence/
+    │       ├── Context/                         # AppDbContext
+    │       ├── DAOs/                            # DaoBase<T>, FornecedorDao, AuditoriaDao, DominioDao<T>
+    │       ├── Mappings/                        # Configurações Fluent API (IEntityTypeConfiguration)
+    │       └── Migrations/                      # Migrations e script de carga inicial (RNF0013)
+    │
+    └── ECommerceLivros.WebApi/                  # Camada de apresentação (Endpoints REST)
+        ├── Controllers/                         # FornecedorController
+        └── Program.cs                           # Configuração de DI e pipeline HTTP

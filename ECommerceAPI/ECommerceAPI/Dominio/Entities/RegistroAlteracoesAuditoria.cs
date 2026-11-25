@@ -2,7 +2,7 @@ using ECommerceAPI.Dominio.Comum;
 
 namespace ECommerceAPI.Dominio.Entities;
 
-public sealed class RegistroAlteracoesAuditoria : EntidadeDominio
+public sealed class RegistroAlteracoesAuditoria : EntidadeAuditavel
 {
     public string NomeTabela { get; private set; } = string.Empty;
     public int RegistroId { get; private set; }

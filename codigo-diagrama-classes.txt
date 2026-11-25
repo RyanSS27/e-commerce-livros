@@ -1,0 +1,303 @@
+@startuml
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+skinparam nodesep 45
+skinparam ranksep 55
+top to bottom direction
+
+package "WebApi (Presentation)" {
+    class FornecedorController {
+        - facade: IFachada<Fornecedor>
+        + salvar(fornecedor: Fornecedor, usuario: Usuario): Resultado<Fornecedor>
+        + alterar(fornecedor: Fornecedor, usuario: Usuario): Resultado<Fornecedor>
+        + inativar(fornecedor: Fornecedor, usuario: Usuario): Resultado<Fornecedor>
+        + ativar(fornecedor: Fornecedor, usuario: Usuario): Resultado<Fornecedor>
+        + consultar(filtro: FiltroFornecedor): Resultado<Fornecedor>
+    }
+}
+
+package "Application (Use Cases, Facade & Strategies)" {
+
+    package "DTOs e Contratos" {
+        abstract class Filtro {
+        }
+
+        class FiltroFornecedor {
+            - id: int?
+            - razaoSocial: String?
+            - nomeFantasia: String?
+            - cnpj: String?
+            - cidade: String?
+            - estadoId: int?
+            - status: StatusFornecedor?
+        }
+        Filtro <|-- FiltroFornecedor
+
+        class "Resultado<T>" as Resultado {
+            - mensagensErro: List<String>
+            - entidades: List<T>
+            + getMensagensErro(): List<String>
+            + getEntidades(): List<T>
+            + addMensagem(msg: String): void
+            + addEntidade(ent: T): void
+            + temErro(): bool
+        }
+
+        interface "IDAO<T>" as IDAO {
+            + salvarAsync(entidade: T): Task
+            + alterarAsync(entidade: T): Task
+            + consultarAsync(filtro: Filtro): Task<List<T>>
+            + iniciarTransacaoAsync(): Task
+            + confirmarTransacaoAsync(): Task
+            + desfazerTransacaoAsync(): Task
+        }
+    }
+
+    package "Facade" {
+        interface "IFachada<T>" as IFachada {
+            + salvar(entidade: T, usuario: Usuario): Task<Resultado<T>>
+            + alterar(entidade: T, usuario: Usuario): Task<Resultado<T>>
+            + inativar(entidade: T, usuario: Usuario): Task<Resultado<T>>
+            + ativar(entidade: T, usuario: Usuario): Task<Resultado<T>>
+            + consultar(filtro: Filtro): Task<Resultado<T>>
+        }
+
+        class FornecedorFacade <<sealed>> {
+            - fornecedorDao: IDAO<Fornecedor>
+            - auditoriaDao: IDAO<RegistroAlteracoesAuditoria>
+            - regrasSalvar: IReadOnlyList<IStrategy>
+            - regrasAlterar: IReadOnlyList<IStrategy>
+            - regrasMovimentacaoStatus: IReadOnlyList<IStrategy>
+            + salvar(fornecedor: Fornecedor, usuario: Usuario): Task<Resultado<Fornecedor>>
+            + alterar(fornecedor: Fornecedor, usuario: Usuario): Task<Resultado<Fornecedor>>
+            + inativar(fornecedor: Fornecedor, usuario: Usuario): Task<Resultado<Fornecedor>>
+            + ativar(fornecedor: Fornecedor, usuario: Usuario): Task<Resultado<Fornecedor>>
+            + consultar(filtro: Filtro): Task<Resultado<Fornecedor>>
+            - executarStrategies(entidade: EntidadeDominio, strategies: IEnumerable<IStrategy>): Resultado<Fornecedor>
+            - registrarAuditoria(entidade: EntidadeDominio, usuario: Usuario, dados: String): Task
+        }
+
+        IFachada <|.. FornecedorFacade : <<bind>> T -> Fornecedor
+    }
+
+    package "Regras de Negócio e Complementação (Strategy)" {
+        interface IStrategy {
+            + processar(entidade: EntidadeDominio): String?
+        }
+
+        class ValidarDadosObrigatoriosFornecedor <<sealed>> implements IStrategy {
+            + processar(entidade: EntidadeDominio): String?
+        }
+        class ValidarCnpj <<sealed>> implements IStrategy {
+            + processar(entidade: EntidadeDominio): String?
+        }
+        class ValidarCnpjUnico <<sealed>> implements IStrategy {
+            - dao: IDAO<Fornecedor>
+            + processar(entidade: EntidadeDominio): String?
+        }
+        class ValidarEmail <<sealed>> implements IStrategy {
+            + processar(entidade: EntidadeDominio): String?
+        }
+        class ValidarTelefones <<sealed>> implements IStrategy {
+            + processar(entidade: EntidadeDominio): String?
+        }
+        class ValidarEndereco <<sealed>> {
+            + validarCamposComuns(endereco: Endereco?): List<String>
+        }
+        class ValidarEnderecoFornecedor <<sealed>> implements IStrategy {
+            - validarEndereco: ValidarEndereco
+            + processar(entidade: EntidadeDominio): String?
+        }
+        class ValidarMovimentacaoStatus <<sealed>> implements IStrategy {
+            + processar(entidade: EntidadeDominio): String?
+        }
+        class ComplementarDataCadastro <<sealed>> implements IStrategy {
+            + processar(entidade: EntidadeDominio): String?
+        }
+        class DefinirStatusAtivo <<sealed>> implements IStrategy {
+            + processar(entidade: EntidadeDominio): String?
+        }
+
+        ValidarEnderecoFornecedor *-- "1" ValidarEndereco : compõe >
+    }
+}
+
+package "Infrastructure (Persistence - EF Core / MariaDB)" {
+    class AppDbContext {
+        + Fornecedores: DbSet<Fornecedor>
+        + Auditorias: DbSet<RegistroAlteracoesAuditoria>
+        + Categorias: DbSet<Categoria>
+        + Estados: DbSet<Estado>
+        + Paises: DbSet<Pais>
+        + TiposLogradouro: DbSet<TipoLogradouro>
+        + TiposTelefone: DbSet<TipoTelefone>
+    }
+
+    abstract class "DaoBase<T>" as DaoBase {
+        # context: AppDbContext
+        + salvarAsync(entidade: T): Task
+        + alterarAsync(entidade: T): Task
+        + {abstract} consultarAsync(filtro: Filtro): Task<List<T>>
+        + iniciarTransacaoAsync(): Task
+        + confirmarTransacaoAsync(): Task
+        + desfazerTransacaoAsync(): Task
+    }
+
+    class FornecedorDao <<sealed>> {
+        + consultarAsync(filtro: Filtro): Task<List<Fornecedor>>
+    }
+
+    class AuditoriaDao <<sealed>> {
+        + consultarAsync(filtro: Filtro): Task<List<RegistroAlteracoesAuditoria>>
+    }
+
+    class "DominioDao<T>" as DominioDao <<sealed>> {
+        + consultarAsync(filtro: Filtro): Task<List<T>>
+    }
+
+    IDAO <|.. DaoBase
+    DaoBase <|-- FornecedorDao
+    DaoBase <|-- AuditoriaDao
+    DaoBase <|-- DominioDao
+    DaoBase --> "1" AppDbContext : utiliza >
+}
+
+package "Domain (Entities, Value Objects & Enums)" {
+    abstract class EntidadeDominio {
+        # id: int
+        # dtCadastro: DateTime
+        + getId(): int
+        + setId(id: int): void
+        + getDtCadastro(): DateTime
+        + setDtCadastro(dt: DateTime): void
+    }
+
+    enum StatusFornecedor {
+        ATIVO
+        INATIVO
+    }
+
+    interface IInativavel {
+        + inativar(categoria: Categoria, justificativa: String, usuario: Usuario): void
+        + ativar(categoria: Categoria, justificativa: String, usuario: Usuario): void
+    }
+
+    class Usuario {
+        - nome: String
+        - email: String
+        - perfil: String
+        - permissoes: List<String>
+        + possuiPermissao(permissao: String): bool
+    }
+
+    class Fornecedor {
+        - razaoSocial: String
+        - nomeFantasia: String
+        - cnpj: String
+        - email: String
+        - statusAtual: StatusFornecedor
+        + atualizarDadosCadastrais(...): void
+        + inativar(categoria: Categoria, justificativa: String, usuario: Usuario): void
+        + ativar(categoria: Categoria, justificativa: String, usuario: Usuario): void
+        + podeFornecer(): bool
+    }
+
+    class RegistroAlteracoesAuditoria {
+        - nomeTabela: String
+        - registroId: int
+        - dadosAlterados: String
+        - dataHora: DateTime
+    }
+
+    class HistoricoStatus {
+        - tipoEvento: String
+        - justificativa: String
+        - dataHora: DateTime
+    }
+
+    class Categoria {
+        - nome: String
+        - contexto: String
+    }
+
+    abstract class Endereco {
+        # logradouro: String
+        # numero: String
+        # bairro: String
+        # cep: String
+        # cidade: String
+        + atualizarDados(...): void
+    }
+
+    class EnderecoFornecedor <<sealed>> {
+        - complemento: String?
+        + atualizarEnderecoFornecedor(...): void
+    }
+
+    class Estado {
+        - nome: String
+        - uf: String
+    }
+    class Pais {
+        - nome: String
+    }
+    class TipoLogradouro {
+        - nome: String
+    }
+    class Telefone <<Value Object>> {
+        - ddd: String
+        - numero: String
+    }
+    class TipoTelefone {
+        - nome: String
+    }
+
+    ' Heranças do Domínio
+    EntidadeDominio <|-- Fornecedor
+    EntidadeDominio <|-- RegistroAlteracoesAuditoria
+    EntidadeDominio <|-- HistoricoStatus
+    EntidadeDominio <|-- Categoria
+    EntidadeDominio <|-- Estado
+    EntidadeDominio <|-- Pais
+    EntidadeDominio <|-- TipoLogradouro
+    EntidadeDominio <|-- TipoTelefone
+    EntidadeDominio <|-- Usuario
+
+    Endereco <|-- EnderecoFornecedor
+    IInativavel <|.. Fornecedor
+
+    ' Relacionamentos do Domínio
+    Fornecedor --> "1" StatusFornecedor : status >
+    Fornecedor "1" *-- "0..*" HistoricoStatus : registra >
+    HistoricoStatus "*" --> "1" Categoria : categorizado por >
+
+    Fornecedor "1" *-- "1" EnderecoFornecedor : embutido (OwnsOne) >
+    Endereco "*" --> "1" Estado : estado >
+    Endereco "*" --> "1" Pais : pais >
+    Endereco "*" --> "1" TipoLogradouro : logradouro >
+
+    Fornecedor "1" *-- "1..*" Telefone : possui >
+    Telefone "*" --> "1" TipoTelefone : tipo >
+
+    RegistroAlteracoesAuditoria "*" --> "1" Usuario : responsavel >
+}
+
+' ==========================================
+' RELACIONAMENTOS ENTRE CAMADAS
+' ==========================================
+FornecedorController --> "1" IFachada : utiliza >
+FornecedorController ..> Resultado : devolve >
+FornecedorController ..> FiltroFornecedor : recebe >
+FornecedorController ..> Fornecedor : recebe >
+FornecedorController ..> Usuario : recebe >
+
+FornecedorFacade o-- "1" IDAO : fornecedorDao / auditoriaDao >
+FornecedorFacade o-- "*" IStrategy : executa listas por operação >
+FornecedorFacade ..> Resultado : constrói >
+FornecedorFacade ..> RegistroAlteracoesAuditoria : registra log >
+
+ValidarCnpjUnico --> "1" IDAO : verifica duplicidade >
+FornecedorDao ..> FiltroFornecedor : traduz para LINQ >
+FornecedorDao ..> Fornecedor : persiste/consulta >
+AuditoriaDao ..> RegistroAlteracoesAuditoria : persiste >
+@enduml

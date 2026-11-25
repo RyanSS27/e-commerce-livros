@@ -4,6 +4,6 @@ namespace ECommerceAPI.Dominio.Interfaces;
 
 public interface IInativavel
 {
-    void Inativar(Categoria categoria, string justificativa, Usuario usuario);
-    void Ativar(Categoria categoria, string justificativa, Usuario usuario);
+    void Inativar(int categoriaId, string justificativa, int usuarioId);
+    void Ativar(int categoriaId, string justificativa, int usuarioId);
 }

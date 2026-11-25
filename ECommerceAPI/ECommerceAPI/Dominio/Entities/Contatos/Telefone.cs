@@ -1,4 +1,4 @@
-namespace ECommerceAPI.Dominio.Entities.Telefones;
+namespace ECommerceAPI.Dominio.Entities.Contatos;
 
 public sealed class Telefone
 {

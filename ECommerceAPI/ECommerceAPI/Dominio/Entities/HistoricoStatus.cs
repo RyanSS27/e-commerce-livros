@@ -3,7 +3,7 @@ using ECommerceAPI.Dominio.Enums;
 
 namespace ECommerceAPI.Dominio.Entities;
 
-public sealed class HistoricoStatus : EntidadeDominio
+public sealed class HistoricoStatus : EntidadeAuditavel
 {
     public int FornecedorId { get; private set; }
     public TipoMovimentacaoStatus TipoEvento { get; private set; }
@@ -18,17 +18,15 @@ public sealed class HistoricoStatus : EntidadeDominio
     internal HistoricoStatus(
         int fornecedorId,
         TipoMovimentacaoStatus tipoEvento,
-        Categoria categoria,
+        int categoriaId,
         string justificativa,
-        Usuario usuario)
+        int usuarioId)
     {
         FornecedorId = fornecedorId;
         TipoEvento = tipoEvento;
-        CategoriaId = categoria.Id;
-        Categoria = categoria;
-        Justificativa = justificativa.Trim();
-        UsuarioId = usuario.Id;
-        Usuario = usuario;
+        CategoriaId = categoriaId;
+        Justificativa = justificativa?.Trim() ?? string.Empty;
+        UsuarioId = usuarioId;
         DtCadastro = DateTime.UtcNow;
     }
 }

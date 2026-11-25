@@ -1,4 +1,5 @@
 namespace ECommerceAPI.Dominio.Entities.Enderecos;
+using ECommerceAPI.Dominio.Comum;
 
 public sealed class EnderecoFornecedor : Endereco
 {
@@ -32,12 +33,12 @@ public sealed class EnderecoFornecedor : Endereco
         int paisId)
     {
         TipoLogradouroId = tipoLogradouroId;
-        Logradouro = logradouro.Trim();
-        Numero = numero.Trim();
+        Logradouro = logradouro?.Trim() ?? string.Empty;
+        Numero = numero?.Trim() ?? string.Empty;
         Complemento = string.IsNullOrWhiteSpace(complemento) ? null : complemento.Trim();
-        Bairro = bairro.Trim();
-        Cep = cep.Trim();
-        Cidade = cidade.Trim();
+        Bairro = bairro?.Trim() ?? string.Empty;
+        Cep = Normalizador.RemoverMascara(cep);
+        Cidade = cidade?.Trim() ?? string.Empty;
         EstadoId = estadoId;
         PaisId = paisId;
     }

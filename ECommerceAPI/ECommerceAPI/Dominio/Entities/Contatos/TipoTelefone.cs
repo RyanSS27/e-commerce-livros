@@ -1,6 +1,6 @@
 using ECommerceAPI.Dominio.Comum;
 
-namespace ECommerceAPI.Dominio.Entities.Telefones;
+namespace ECommerceAPI.Dominio.Entities.Contatos;
 
 public class TipoTelefone : EntidadeDominio
 {

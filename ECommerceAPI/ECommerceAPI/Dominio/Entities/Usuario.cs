@@ -2,7 +2,7 @@ using ECommerceAPI.Dominio.Comum;
 
 namespace ECommerceAPI.Dominio.Entities;
 
-public sealed class Usuario : EntidadeDominio
+public sealed class Usuario : EntidadeAuditavel
 {
     public string Nome { get; private set; } = string.Empty;
     public string Email { get; private set; } = string.Empty;
