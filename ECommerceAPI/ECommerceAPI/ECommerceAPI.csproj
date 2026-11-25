@@ -17,7 +17,6 @@
     </ItemGroup>
 
     <ItemGroup>
-      <Folder Include="Aplicacao\Implementacoes\Fachadas\" />
       <Folder Include="Infraestrutura\" />
     </ItemGroup>
 
