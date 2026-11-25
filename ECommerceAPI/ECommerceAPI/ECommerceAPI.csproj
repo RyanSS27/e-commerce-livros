@@ -16,8 +16,4 @@
         <PackageReference Include="Scalar.AspNetCore" Version="2.18.2" />
     </ItemGroup>
 
-    <ItemGroup>
-      <Folder Include="Infraestrutura\" />
-    </ItemGroup>
-
 </Project>

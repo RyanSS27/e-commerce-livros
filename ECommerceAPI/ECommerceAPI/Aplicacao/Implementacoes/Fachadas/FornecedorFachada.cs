@@ -75,14 +75,20 @@ public sealed class FornecedorFacade : IFachada<Fornecedor>
 
         await ExecutarStrategiesAsync(fornecedor, _regrasSalvar, resultado);
         if (resultado.TemErro())
+        {
             return resultado;
+        }
 
         try
         {
             await _fornecedorDao.IniciarTransacaoAsync();
             await _fornecedorDao.SalvarAsync(fornecedor);
 
-            var snapshot = JsonSerializer.Serialize(new { Operacao = "INCLUSAO", Depois = CriarSnapshot(fornecedor) });
+            var snapshot = JsonSerializer.Serialize(new
+            {
+                Operacao = "INCLUSAO",
+                Depois = CriarSnapshot(fornecedor)
+            });
             await RegistrarAuditoriaAsync(fornecedor.Id, snapshot, usuario.Id);
 
             await _fornecedorDao.ConfirmarTransacaoAsync();
@@ -126,14 +132,21 @@ public sealed class FornecedorFacade : IFachada<Fornecedor>
 
         await ExecutarStrategiesAsync(fornecedor, _regrasAlterar, resultado);
         if (resultado.TemErro())
+        {
             return resultado;
+        }
 
         try
         {
             await _fornecedorDao.IniciarTransacaoAsync();
             await _fornecedorDao.AlterarAsync(fornecedor);
 
-            var snapshot = JsonSerializer.Serialize(new { Operacao = "ALTERACAO", Antes = antes, Depois = CriarSnapshot(fornecedor) });
+            var snapshot = JsonSerializer.Serialize(new
+            {
+                Operacao = "ALTERACAO",
+                Antes = antes,
+                Depois = CriarSnapshot(fornecedor)
+            });
             await RegistrarAuditoriaAsync(fornecedor.Id, snapshot, usuario.Id);
 
             await _fornecedorDao.ConfirmarTransacaoAsync();
@@ -148,11 +161,27 @@ public sealed class FornecedorFacade : IFachada<Fornecedor>
         return resultado;
     }
 
-    public Task<Resultado<Fornecedor>> InativarAsync(int id, int categoriaId, string justificativa, Usuario usuario) =>
-        AlterarStatusAsync(id, TipoMovimentacaoStatus.Inativacao, "FORNECEDOR_INATIVAR", categoriaId, justificativa, usuario);
+    public Task<Resultado<Fornecedor>> InativarAsync(int id, int categoriaId, string justificativa, Usuario usuario)
+    {
+        return AlterarStatusAsync(
+            id,
+            TipoMovimentacaoStatus.Inativacao,
+            "FORNECEDOR_INATIVAR",
+            categoriaId,
+            justificativa,
+            usuario);
+    }
 
-    public Task<Resultado<Fornecedor>> AtivarAsync(int id, int categoriaId, string justificativa, Usuario usuario) =>
-        AlterarStatusAsync(id, TipoMovimentacaoStatus.Ativacao, "FORNECEDOR_ATIVAR", categoriaId, justificativa, usuario);
+    public Task<Resultado<Fornecedor>> AtivarAsync(int id, int categoriaId, string justificativa, Usuario usuario)
+    {
+        return AlterarStatusAsync(
+            id,
+            TipoMovimentacaoStatus.Ativacao,
+            "FORNECEDOR_ATIVAR",
+            categoriaId,
+            justificativa,
+            usuario);
+    }
 
     public async Task<Resultado<Fornecedor>> ConsultarAsync(Filtro filtro, Usuario usuario)
     {
@@ -218,14 +247,20 @@ public sealed class FornecedorFacade : IFachada<Fornecedor>
 
         await ExecutarStrategiesAsync(fornecedor, _regrasMovimentacaoStatus, resultado);
         if (resultado.TemErro())
+        {
             return resultado;
+        }
 
         var antes = CriarSnapshot(fornecedor);
 
         if (tipo == TipoMovimentacaoStatus.Inativacao)
+        {
             fornecedor.Inativar(categoriaId, justificativa, usuario.Id);
+        }
         else
+        {
             fornecedor.Ativar(categoriaId, justificativa, usuario.Id);
+        }
 
         try
         {
@@ -263,7 +298,9 @@ public sealed class FornecedorFacade : IFachada<Fornecedor>
         {
             var erro = await strategy.ProcessarAsync(entidade);
             if (!string.IsNullOrWhiteSpace(erro))
+            {
                 resultado.AddMensagem(erro);
+            }
         }
     }
 
@@ -273,26 +310,46 @@ public sealed class FornecedorFacade : IFachada<Fornecedor>
         await _auditoriaDao.SalvarAsync(auditoria);
     }
 
-    private static object CriarSnapshot(Fornecedor f) => new
+    private static object CriarSnapshot(Fornecedor f)
     {
-        f.Id,
-        f.RazaoSocial,
-        f.NomeFantasia,
-        f.Cnpj,
-        f.Email,
-        Status = f.StatusAtual.ToString(),
-        Endereco = f.Endereco is null ? null : new
+        var telefonesSnapshot = new List<object>();
+        foreach (var t in f.Telefones)
         {
-            f.Endereco.TipoLogradouroId,
-            f.Endereco.Logradouro,
-            f.Endereco.Numero,
-            f.Endereco.Complemento,
-            f.Endereco.Bairro,
-            f.Endereco.Cep,
-            f.Endereco.Cidade,
-            f.Endereco.EstadoId,
-            f.Endereco.PaisId
-        },
-        Telefones = f.Telefones.Select(t => new { t.TipoTelefoneId, t.Ddd, t.Numero })
-    };
+            telefonesSnapshot.Add(new
+            {
+                t.TipoTelefoneId,
+                t.Ddd,
+                t.Numero
+            });
+        }
+
+        object? enderecoSnapshot = null;
+        if (f.Endereco is not null)
+        {
+            enderecoSnapshot = new
+            {
+                f.Endereco.TipoLogradouroId,
+                f.Endereco.Logradouro,
+                f.Endereco.Numero,
+                f.Endereco.Complemento,
+                f.Endereco.Bairro,
+                f.Endereco.Cep,
+                f.Endereco.Cidade,
+                f.Endereco.EstadoId,
+                f.Endereco.PaisId
+            };
+        }
+
+        return new
+        {
+            f.Id,
+            f.RazaoSocial,
+            f.NomeFantasia,
+            f.Cnpj,
+            f.Email,
+            Status = f.StatusAtual.ToString(),
+            Endereco = enderecoSnapshot,
+            Telefones = telefonesSnapshot
+        };
+    }
 }
