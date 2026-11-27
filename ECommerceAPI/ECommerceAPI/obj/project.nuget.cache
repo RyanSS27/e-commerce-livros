@@ -1,11 +1,11 @@
 {
   "version": 2,
-  "dgSpecHash": "sKGHF2tTqMA=",
+  "dgSpecHash": "sHTi3rOBA9k=",
   "success": true,
   "projectFilePath": "/home/ryan/Documentos/GitHub/e-commerce-livros/ECommerceAPI/ECommerceAPI/ECommerceAPI.csproj",
   "expectedPackageFiles": [
     "/home/ryan/.nuget/packages/humanizer.core/2.14.1/humanizer.core.2.14.1.nupkg.sha512",
-    "/home/ryan/.nuget/packages/microsoft.aspnetcore.openapi/11.0.0-rc.2.26504.105/microsoft.aspnetcore.openapi.11.0.0-rc.2.26504.105.nupkg.sha512",
+    "/home/ryan/.nuget/packages/microsoft.aspnetcore.openapi/10.0.15/microsoft.aspnetcore.openapi.10.0.15.nupkg.sha512",
     "/home/ryan/.nuget/packages/microsoft.build.framework/18.0.2/microsoft.build.framework.18.0.2.nupkg.sha512",
     "/home/ryan/.nuget/packages/microsoft.codeanalysis.analyzers/3.11.0/microsoft.codeanalysis.analyzers.3.11.0.nupkg.sha512",
     "/home/ryan/.nuget/packages/microsoft.codeanalysis.common/5.0.0/microsoft.codeanalysis.common.5.0.0.nupkg.sha512",
@@ -13,12 +13,13 @@
     "/home/ryan/.nuget/packages/microsoft.codeanalysis.csharp.workspaces/5.0.0/microsoft.codeanalysis.csharp.workspaces.5.0.0.nupkg.sha512",
     "/home/ryan/.nuget/packages/microsoft.codeanalysis.workspaces.common/5.0.0/microsoft.codeanalysis.workspaces.common.5.0.0.nupkg.sha512",
     "/home/ryan/.nuget/packages/microsoft.codeanalysis.workspaces.msbuild/5.0.0/microsoft.codeanalysis.workspaces.msbuild.5.0.0.nupkg.sha512",
-    "/home/ryan/.nuget/packages/microsoft.entityframeworkcore/10.0.13/microsoft.entityframeworkcore.10.0.13.nupkg.sha512",
-    "/home/ryan/.nuget/packages/microsoft.entityframeworkcore.abstractions/10.0.13/microsoft.entityframeworkcore.abstractions.10.0.13.nupkg.sha512",
-    "/home/ryan/.nuget/packages/microsoft.entityframeworkcore.analyzers/10.0.13/microsoft.entityframeworkcore.analyzers.10.0.13.nupkg.sha512",
-    "/home/ryan/.nuget/packages/microsoft.entityframeworkcore.design/10.0.13/microsoft.entityframeworkcore.design.10.0.13.nupkg.sha512",
-    "/home/ryan/.nuget/packages/microsoft.entityframeworkcore.relational/10.0.13/microsoft.entityframeworkcore.relational.10.0.13.nupkg.sha512",
-    "/home/ryan/.nuget/packages/microsoft.extensions.dependencymodel/10.0.13/microsoft.extensions.dependencymodel.10.0.13.nupkg.sha512",
+    "/home/ryan/.nuget/packages/microsoft.entityframeworkcore/10.0.15/microsoft.entityframeworkcore.10.0.15.nupkg.sha512",
+    "/home/ryan/.nuget/packages/microsoft.entityframeworkcore.abstractions/10.0.15/microsoft.entityframeworkcore.abstractions.10.0.15.nupkg.sha512",
+    "/home/ryan/.nuget/packages/microsoft.entityframeworkcore.analyzers/10.0.15/microsoft.entityframeworkcore.analyzers.10.0.15.nupkg.sha512",
+    "/home/ryan/.nuget/packages/microsoft.entityframeworkcore.design/10.0.15/microsoft.entityframeworkcore.design.10.0.15.nupkg.sha512",
+    "/home/ryan/.nuget/packages/microsoft.entityframeworkcore.relational/10.0.15/microsoft.entityframeworkcore.relational.10.0.15.nupkg.sha512",
+    "/home/ryan/.nuget/packages/microsoft.extensions.dependencymodel/10.0.15/microsoft.extensions.dependencymodel.10.0.15.nupkg.sha512",
+    "/home/ryan/.nuget/packages/microsoft.openapi/2.13.0/microsoft.openapi.2.13.0.nupkg.sha512",
     "/home/ryan/.nuget/packages/microsoft.visualstudio.solutionpersistence/1.0.52/microsoft.visualstudio.solutionpersistence.1.0.52.nupkg.sha512",
     "/home/ryan/.nuget/packages/mono.texttemplating/3.0.0/mono.texttemplating.3.0.0.nupkg.sha512",
     "/home/ryan/.nuget/packages/mysqlconnector/2.4.0/mysqlconnector.2.4.0.nupkg.sha512",
@@ -37,11 +38,23 @@
     {
       "code": "NU1608",
       "level": "Warning",
-      "message": "Detected package version outside of dependency constraint: Pomelo.EntityFrameworkCore.MySql 9.0.0 requires Microsoft.EntityFrameworkCore.Relational (>= 9.0.0 && <= 9.0.999) but version Microsoft.EntityFrameworkCore.Relational 10.0.13 was resolved.",
+      "message": "Detected package version outside of dependency constraint: Pomelo.EntityFrameworkCore.MySql 9.0.0 requires Microsoft.EntityFrameworkCore.Relational (>= 9.0.0 && <= 9.0.999) but version Microsoft.EntityFrameworkCore.Relational 10.0.15 was resolved.",
       "projectPath": "/home/ryan/Documentos/GitHub/e-commerce-livros/ECommerceAPI/ECommerceAPI/ECommerceAPI.csproj",
       "warningLevel": 1,
       "filePath": "/home/ryan/Documentos/GitHub/e-commerce-livros/ECommerceAPI/ECommerceAPI/ECommerceAPI.csproj",
       "libraryId": "Microsoft.EntityFrameworkCore.Relational",
+      "targetGraphs": [
+        "net10.0"
+      ]
+    },
+    {
+      "code": "NU1902",
+      "level": "Warning",
+      "message": "Package 'MySqlConnector' 2.4.0 has a known moderate severity vulnerability, https://github.com/advisories/GHSA-473q-m89c-ghf8",
+      "projectPath": "/home/ryan/Documentos/GitHub/e-commerce-livros/ECommerceAPI/ECommerceAPI/ECommerceAPI.csproj",
+      "warningLevel": 1,
+      "filePath": "/home/ryan/Documentos/GitHub/e-commerce-livros/ECommerceAPI/ECommerceAPI/ECommerceAPI.csproj",
+      "libraryId": "MySqlConnector",
       "targetGraphs": [
         "net10.0"
       ]

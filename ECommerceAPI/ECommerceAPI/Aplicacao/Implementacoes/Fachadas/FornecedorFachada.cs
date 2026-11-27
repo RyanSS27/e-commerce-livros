@@ -10,9 +10,12 @@ namespace ECommerceAPI.Aplicacao.Implementacoes.Fachadas;
 
 public sealed class FornecedorFacade : IFachada<Fornecedor>
 {
+    private const int UsuarioPadraoId = 1;
+
     private readonly IDAO<Fornecedor> _fornecedorDao;
     private readonly IDAO<RegistroAlteracoesAuditoria> _auditoriaDao;
     private readonly IDAO<Categoria> _categoriaDao;
+    private readonly IDAO<Usuario> _usuarioDao;
     private readonly IReadOnlyList<IStrategy> _regrasSalvar;
     private readonly IReadOnlyList<IStrategy> _regrasAlterar;
     private readonly IReadOnlyList<IStrategy> _regrasMovimentacaoStatus;
@@ -21,6 +24,7 @@ public sealed class FornecedorFacade : IFachada<Fornecedor>
         IDAO<Fornecedor> fornecedorDao,
         IDAO<RegistroAlteracoesAuditoria> auditoriaDao,
         IDAO<Categoria> categoriaDao,
+        IDAO<Usuario> usuarioDao,
         ValidarDadosObrigatoriosFornecedor validarDadosObrigatorios,
         ValidarCnpj validarCnpj,
         ValidarEmail validarEmail,
@@ -34,6 +38,7 @@ public sealed class FornecedorFacade : IFachada<Fornecedor>
         _fornecedorDao = fornecedorDao;
         _auditoriaDao = auditoriaDao;
         _categoriaDao = categoriaDao;
+        _usuarioDao = usuarioDao;
 
         _regrasSalvar =
         [
@@ -63,13 +68,13 @@ public sealed class FornecedorFacade : IFachada<Fornecedor>
         ];
     }
 
-    public async Task<Resultado<Fornecedor>> SalvarAsync(Fornecedor fornecedor, Usuario usuario)
+    public async Task<Resultado<Fornecedor>> SalvarAsync(Fornecedor fornecedor, int? usuarioId)
     {
         var resultado = new Resultado<Fornecedor>();
 
-        if (!usuario.PossuiPermissao("FORNECEDOR_INCLUIR"))
+        var usuario = await ObterUsuarioAutorizadoAsync(usuarioId, "FORNECEDOR_INCLUIR", "Usuário sem permissão para incluir fornecedores.", resultado);
+        if (usuario is null)
         {
-            resultado.AddMensagem("Usuário sem permissão para incluir fornecedores.");
             return resultado;
         }
 
@@ -103,13 +108,13 @@ public sealed class FornecedorFacade : IFachada<Fornecedor>
         return resultado;
     }
 
-    public async Task<Resultado<Fornecedor>> AlterarAsync(int id, Fornecedor dadosAtualizados, Usuario usuario)
+    public async Task<Resultado<Fornecedor>> AlterarAsync(int id, Fornecedor dadosAtualizados, int? usuarioId)
     {
         var resultado = new Resultado<Fornecedor>();
 
-        if (!usuario.PossuiPermissao("FORNECEDOR_ALTERAR"))
+        var usuario = await ObterUsuarioAutorizadoAsync(usuarioId, "FORNECEDOR_ALTERAR", "Usuário sem permissão para alterar fornecedores.", resultado);
+        if (usuario is null)
         {
-            resultado.AddMensagem("Usuário sem permissão para alterar fornecedores.");
             return resultado;
         }
 
@@ -161,7 +166,7 @@ public sealed class FornecedorFacade : IFachada<Fornecedor>
         return resultado;
     }
 
-    public Task<Resultado<Fornecedor>> InativarAsync(int id, int categoriaId, string justificativa, Usuario usuario)
+    public Task<Resultado<Fornecedor>> InativarAsync(int id, int categoriaId, string justificativa, int? usuarioId)
     {
         return AlterarStatusAsync(
             id,
@@ -169,10 +174,10 @@ public sealed class FornecedorFacade : IFachada<Fornecedor>
             "FORNECEDOR_INATIVAR",
             categoriaId,
             justificativa,
-            usuario);
+            usuarioId);
     }
 
-    public Task<Resultado<Fornecedor>> AtivarAsync(int id, int categoriaId, string justificativa, Usuario usuario)
+    public Task<Resultado<Fornecedor>> AtivarAsync(int id, int categoriaId, string justificativa, int? usuarioId)
     {
         return AlterarStatusAsync(
             id,
@@ -180,16 +185,16 @@ public sealed class FornecedorFacade : IFachada<Fornecedor>
             "FORNECEDOR_ATIVAR",
             categoriaId,
             justificativa,
-            usuario);
+            usuarioId);
     }
 
-    public async Task<Resultado<Fornecedor>> ConsultarAsync(Filtro filtro, Usuario usuario)
+    public async Task<Resultado<Fornecedor>> ConsultarAsync(Filtro filtro, int? usuarioId)
     {
         var resultado = new Resultado<Fornecedor>();
 
-        if (!usuario.PossuiPermissao("FORNECEDOR_CONSULTAR"))
+        var usuario = await ObterUsuarioAutorizadoAsync(usuarioId, "FORNECEDOR_CONSULTAR", "Usuário sem permissão para consultar fornecedores.", resultado);
+        if (usuario is null)
         {
-            resultado.AddMensagem("Usuário sem permissão para consultar fornecedores.");
             return resultado;
         }
 
@@ -198,13 +203,13 @@ public sealed class FornecedorFacade : IFachada<Fornecedor>
         return resultado;
     }
 
-    public async Task<Resultado<Fornecedor>> VisualizarAsync(int id, Usuario usuario)
+    public async Task<Resultado<Fornecedor>> VisualizarAsync(int id, int? usuarioId)
     {
         var resultado = new Resultado<Fornecedor>();
 
-        if (!usuario.PossuiPermissao("FORNECEDOR_CONSULTAR"))
+        var usuario = await ObterUsuarioAutorizadoAsync(usuarioId, "FORNECEDOR_CONSULTAR", "Usuário sem permissão para visualizar fornecedores.", resultado);
+        if (usuario is null)
         {
-            resultado.AddMensagem("Usuário sem permissão para visualizar fornecedores.");
             return resultado;
         }
 
@@ -219,19 +224,43 @@ public sealed class FornecedorFacade : IFachada<Fornecedor>
         return resultado;
     }
 
+    private async Task<Usuario?> ObterUsuarioAutorizadoAsync(
+        int? usuarioId,
+        string permissaoNecessaria,
+        string mensagemNegada,
+        Resultado<Fornecedor> resultado)
+    {
+        int idResolvido = usuarioId ?? UsuarioPadraoId;
+        var usuario = await _usuarioDao.ObterPorIdAsync(idResolvido);
+
+        if (usuario is null)
+        {
+            resultado.AddMensagem("Usuário responsável não encontrado.");
+            return null;
+        }
+
+        if (!usuario.PossuiPermissao(permissaoNecessaria))
+        {
+            resultado.AddMensagem(mensagemNegada);
+            return null;
+        }
+
+        return usuario;
+    }
+
     private async Task<Resultado<Fornecedor>> AlterarStatusAsync(
         int id,
         TipoMovimentacaoStatus tipo,
         string permissaoNecessaria,
         int categoriaId,
         string justificativa,
-        Usuario usuario)
+        int? usuarioId)
     {
         var resultado = new Resultado<Fornecedor>();
 
-        if (!usuario.PossuiPermissao(permissaoNecessaria))
+        var usuario = await ObterUsuarioAutorizadoAsync(usuarioId, permissaoNecessaria, "Usuário sem permissão para executar esta operação.", resultado);
+        if (usuario is null)
         {
-            resultado.AddMensagem("Usuário sem permissão para executar esta operação.");
             return resultado;
         }
 

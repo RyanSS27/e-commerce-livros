@@ -1,30 +1,42 @@
+using ECommerceAPI.Dominio.Comum;
+
 namespace ECommerceAPI.Aplicacao.Dtos;
 
-public sealed class Resultado<T>
+public sealed class Resultado<T> where T : EntidadeDominio
 {
     private readonly List<string> _mensagensErro = [];
     private readonly List<T> _entidades = [];
 
-    public IReadOnlyList<string> MensagensErro => _mensagensErro.AsReadOnly();
-    public IReadOnlyList<T> Entidades => _entidades.AsReadOnly();
+    public IReadOnlyList<string> MensagensErro
+    {
+        get { return _mensagensErro; }
+    }
 
-    public bool TemErro() => _mensagensErro.Count > 0;
+    public IReadOnlyList<T> Entidades
+    {
+        get { return _entidades; }
+    }
 
     public void AddMensagem(string mensagem)
     {
         if (!string.IsNullOrWhiteSpace(mensagem))
+        {
             _mensagensErro.Add(mensagem);
+        }
+    }
+
+    public bool TemErro()
+    {
+        return _mensagensErro.Count > 0;
     }
 
     public void AddEntidade(T entidade)
     {
-        if (entidade is not null)
-            _entidades.Add(entidade);
+        _entidades.Add(entidade);
     }
 
     public void AddEntidades(IEnumerable<T> entidades)
     {
-        if (entidades is not null)
-            _entidades.AddRange(entidades);
+        _entidades.AddRange(entidades);
     }
 }
