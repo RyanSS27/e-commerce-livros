@@ -17,6 +17,7 @@ public sealed class ConfiguracaoHistoricoStatus : IEntityTypeConfiguration<Histo
 
         builder.Property(h => h.DtCadastro)
             .HasColumnName("dt_cadastro")
+            .HasDefaultValueSql("CURRENT_TIMESTAMP(6)")
             .IsRequired();
 
         builder.Property(h => h.FornecedorId)

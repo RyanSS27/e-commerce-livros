@@ -19,6 +19,7 @@ public sealed class ConfiguracaoUsuario : IEntityTypeConfiguration<Usuario>
 
         builder.Property(u => u.DtCadastro)
             .HasColumnName("dt_cadastro")
+            .HasDefaultValueSql("CURRENT_TIMESTAMP(6)")
             .IsRequired();
 
         builder.Property(u => u.Nome)
@@ -30,6 +31,9 @@ public sealed class ConfiguracaoUsuario : IEntityTypeConfiguration<Usuario>
             .HasColumnName("email")
             .HasMaxLength(100)
             .IsRequired();
+
+        builder.HasIndex(u => u.Email)
+            .IsUnique();
 
         builder.Property(u => u.Perfil)
             .HasColumnName("perfil")

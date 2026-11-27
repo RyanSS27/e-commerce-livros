@@ -17,6 +17,7 @@ public sealed class ConfiguracaoRegistroAlteracoesAuditoria : IEntityTypeConfigu
 
         builder.Property(a => a.DtCadastro)
             .HasColumnName("dt_cadastro")
+            .HasDefaultValueSql("CURRENT_TIMESTAMP(6)")
             .IsRequired();
 
         builder.Property(a => a.NomeTabela)
@@ -27,6 +28,8 @@ public sealed class ConfiguracaoRegistroAlteracoesAuditoria : IEntityTypeConfigu
         builder.Property(a => a.RegistroId)
             .HasColumnName("registro_id")
             .IsRequired();
+
+        builder.HasIndex(a => new { a.NomeTabela, a.RegistroId });
 
         builder.Property(a => a.DadosAlterados)
             .HasColumnName("dados_alterados")
