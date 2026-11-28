@@ -20,7 +20,7 @@
     </ItemGroup>
 
     <ItemGroup>
-      <ProjectReference Include="..\ECommerceAPI\ECommerceAPI.csproj" />
+        <ProjectReference Include="..\ECommerceAPI\ECommerceAPI.csproj" />
     </ItemGroup>
 
 </Project>

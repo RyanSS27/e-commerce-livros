@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("ECommerceAPI.Tests")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+294bebc96c0bbec9ce358a88b39c6f4f7e80dc6e")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+b8c504744f8548ceb51a0cd6a0f39dfd11d61ebd")]
 [assembly: System.Reflection.AssemblyProductAttribute("ECommerceAPI.Tests")]
 [assembly: System.Reflection.AssemblyTitleAttribute("ECommerceAPI.Tests")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
