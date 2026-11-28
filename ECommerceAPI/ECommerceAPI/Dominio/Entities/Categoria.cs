@@ -1,45 +1,18 @@
-using ECommerceAPI.Dominio.ExcecoesDominio;
+using ECommerceAPI.Dominio.Comum;
+using ECommerceAPI.Dominio.Enums;
 
 namespace ECommerceAPI.Dominio.Entities;
 
-public class Categoria
+public sealed class Categoria : EntidadeDominio
 {
-    public int Id { get; private set; }
     public string Nome { get; private set; } = string.Empty;
-    public string Contexto { get; private set; } = string.Empty;
+    public TipoMovimentacaoStatus Tipo { get; private set; } // Separa categorias de Ativação vs. Inativação (UC 11.4)
 
-    protected Categoria() { }
-
-    public Categoria(int id, string nome, string contexto)
+    private Categoria() { } // Construtor privado para materialização do EF Core
+    public Categoria(int id, string nome, TipoMovimentacaoStatus tipo)
     {
-        ValidarId(id);
-        ValidarNome(nome);
-        ValidarContexto(contexto);
-
         Id = id;
-        Nome = nome.Trim();
-        Contexto = contexto.Trim().ToUpper();
-    }
-
-    public static void ValidarId(int id)
-    {
-        if (id <= 0)
-            throw new ExcecaoDominio("A Categoria selecionada é inválida. Selecione uma opção de categoria cadastrada no sistema.");
-    }
-
-    public static void ValidarNome(string nome)
-    {
-        if (string.IsNullOrWhiteSpace(nome))
-            throw new ExcecaoDominio("O nome da Categoria é obrigatório.");
-    }
-
-    public static void ValidarContexto(string contexto)
-    {
-        if (string.IsNullOrWhiteSpace(contexto))
-            throw new ExcecaoDominio("O contexto da Categoria é obrigatório (ex: FORNECEDOR ou LIVRO).");
-
-        string contextoLimpo = contexto.Trim().ToUpper();
-        if (contextoLimpo != "FORNECEDOR" && contextoLimpo != "LIVRO")
-            throw new ExcecaoDominio($"O contexto '{contexto}' é inválido. Os contextos permitidos são apenas 'FORNECEDOR' ou 'LIVRO'.");
+        Nome = nome;
+        Tipo = tipo;
     }
 }

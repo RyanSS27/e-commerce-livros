@@ -1,32 +1,25 @@
-using ECommerceAPI.Dominio.ExcecoesDominio;
+using ECommerceAPI.Dominio.Comum;
 
 namespace ECommerceAPI.Dominio.Entities;
 
-public class Usuario
+public sealed class Usuario : EntidadeAuditavel
 {
-    public int Id { get; private set; }
     public string Nome { get; private set; } = string.Empty;
+    public string Email { get; private set; } = string.Empty;
+    public string Perfil { get; private set; } = string.Empty;
+    public IReadOnlyList<string> Permissoes { get; private set; } = [];
 
-    protected Usuario() { }
+    private Usuario() { }
 
-    public Usuario(int id, string nome)
+    public Usuario(int id, string nome, string email, string perfil, IReadOnlyList<string> permissoes)
     {
-        ValidarId(id);
-        ValidarNome(nome);
-
         Id = id;
-        Nome = nome.Trim();
+        Nome = nome;
+        Email = email;
+        Perfil = perfil;
+        Permissoes = permissoes;
     }
 
-    public static void ValidarId(int id)
-    {
-        if (id <= 0)
-            throw new ExcecaoDominio("O Usuário informado é inválido. É necessário um usuário autenticado válido para registrar a operação.");
-    }
-
-    public static void ValidarNome(string nome)
-    {
-        if (string.IsNullOrWhiteSpace(nome))
-            throw new ExcecaoDominio("O nome do Usuário responsável é obrigatório.");
-    }
+    public bool PossuiPermissao(string permissao) =>
+        Permissoes.Contains(permissao, StringComparer.OrdinalIgnoreCase);
 }

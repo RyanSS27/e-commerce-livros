@@ -1,0 +1,250 @@
+@startuml
+skinparam classAttributeIconSize 0
+skinparam linetype ortho
+skinparam nodesep 50
+skinparam ranksep 60
+skinparam packageStyle rectangle
+top to bottom direction
+
+package "API (Controllers)" {
+    class FornecedorController {
+        - facade: IFachada<Fornecedor>
+        + salvar(fornecedor: Fornecedor, usuario: Usuario): Resultado
+        + alterar(fornecedor: Fornecedor, usuario: Usuario): Resultado
+        + inativar(fornecedor: Fornecedor, usuario: Usuario): Resultado
+        + ativar(fornecedor: Fornecedor, usuario: Usuario): Resultado
+        + consultar(filtro: Filtro): Resultado
+    }
+}
+
+package "Model (Filtros e Resultados)" {
+    abstract class Filtro {
+    }
+
+    class FiltroFornecedor {
+        - cnpj: String
+        - nomeFantasia: String
+        - status: String
+    }
+    Filtro <|-- FiltroFornecedor
+
+    class Resultado {
+        - mensagensErro: List<String>
+        - entidades: List<EntidadeDominio>
+        + getMensagensErro(): List<String>
+        + getEntidades(): List<EntidadeDominio>
+        + addMensagem(msg: String): void
+        + addEntidade(ent: EntidadeDominio): void
+        + temErro(): Boolean
+    }
+}
+
+package "Model (Facade / Application Service)" {
+    interface "IFachada<T>" as IFachada {
+        + salvar(entidade: T, usuario: Usuario): Resultado
+        + alterar(entidade: T, usuario: Usuario): Resultado
+        + inativar(entidade: T, usuario: Usuario): Resultado
+        + ativar(entidade: T, usuario: Usuario): Resultado
+        + consultar(filtro: Filtro): Resultado
+    }
+
+    class FornecedorFacade {
+        - dao: IDAO
+        + salvar(fornecedor: Fornecedor, usuario: Usuario): Resultado
+        + alterar(fornecedor: Fornecedor, usuario: Usuario): Resultado
+        + inativar(fornecedor: Fornecedor, usuario: Usuario): Resultado
+        + ativar(fornecedor: Fornecedor, usuario: Usuario): Resultado
+        + consultar(filtro: Filtro): Resultado
+        - registrarAuditoria(entidade: EntidadeDominio, usuario: Usuario): void
+    }
+    
+    IFachada "<Fornecedor>" <|.. FornecedorFacade : <<bind>> T -> Fornecedor
+}
+
+package "Model (Regras de Negócio - Strategy Universal)" {
+    interface IStrategyValidacao {
+        + processar(entidade: EntidadeDominio): String
+    }
+
+    class ValidarCnpj implements IStrategyValidacao {
+        + processar(entidade: EntidadeDominio): String
+    }
+    class ValidarCpf implements IStrategyValidacao {
+        + processar(entidade: EntidadeDominio): String
+    }
+    class ValidarEmail implements IStrategyValidacao {
+        + processar(entidade: EntidadeDominio): String
+    }
+    class ValidarTelefones implements IStrategyValidacao {
+        + processar(entidade: EntidadeDominio): String
+    }
+    class ValidarEnderecoCompleto implements IStrategyValidacao {
+        + processar(entidade: EntidadeDominio): String
+    }
+    class ValidarCnpjUnico {
+        - dao: IDAO
+        + processar(entidade: EntidadeDominio): String
+    }
+    IStrategyValidacao <|.. ValidarCnpjUnico
+
+    ' Links ocultos para forçar o layout das estratégias em um grid (evita esticar a caixa)
+    ValidarCnpj -[hidden]right- ValidarCpf
+    ValidarCpf -[hidden]right- ValidarEmail
+    ValidarCnpj -[hidden]down- ValidarTelefones
+    ValidarCpf -[hidden]down- ValidarEnderecoCompleto
+    ValidarEmail -[hidden]down- ValidarCnpjUnico
+}
+
+package "Model (Persistência - DAO Único)" {
+    interface IDAO {
+        + salvar(entidade: EntidadeDominio): void
+        + alterar(entidade: EntidadeDominio): void
+        + excluir(entidade: EntidadeDominio): void
+        + consultar(filtro: Filtro): List<EntidadeDominio>
+    }
+
+    class DAOGenerico implements IDAO {
+        + salvar(entidade: EntidadeDominio): void
+        + alterar(entidade: EntidadeDominio): void
+        + excluir(entidade: EntidadeDominio): void
+        + consultar(filtro: Filtro): List<EntidadeDominio>
+        - montarSqlDinamico(entidade: EntidadeDominio): String
+    }
+}
+
+package "Model (Domínio)" {
+    abstract class EntidadeDominio {
+        # id: Integer
+        # dtCadastro: Date
+        # nomeTabelaBanco: String
+        + getId(): Integer
+        + getDtCadastro(): Date
+        + getNomeTabelaBanco(): String
+    }
+
+    interface IInativavel {
+        + Inativar(categoria: Categoria, justificativa: String, usuario: Usuario): void
+        + Ativar(categoria: Categoria, justificativa: String, usuario: Usuario): void
+    }
+
+    class Usuario {
+        - nome: String
+        - email: String
+    }
+
+    class Fornecedor {
+        - codigo: String
+        - razaoSocial: String
+        - nomeFantasia: String
+        - cnpj: String
+        - email: String
+        - statusAtual: String
+        + AtualizarDadosCadastrais(...)
+    }
+
+    class RegistroAlteracoesAuditoria {
+        - nomeTabela: String
+        - registroId: Integer
+        - dadosAlterados: String
+        - dataHora: Date
+        + ValidarNomeTabela()
+        + ValidarRegistroId()
+        + ValidarDadosAlterados()
+    }
+
+    class HistoricoStatus {
+        - tipoEvento: String
+        - justificativa: String
+        - dataHora: Date
+    }
+
+    class Categoria {
+        - nome: String
+        - contexto: String
+    }
+
+    abstract class Endereco {
+        # logradouro: String
+        # numero: String
+        # bairro: String
+        # cep: String
+        # cidade: String
+        + AtualizarDados(...)
+    }
+
+    class EnderecoFornecedor {
+        - complemento: String
+        + AtualizarEnderecoFornecedor(...)
+    }
+
+    class Estado {
+        - nome: String
+    }
+    class Pais {
+        - nome: String
+    }
+    class TipoLogradouro {
+        - nome: String
+    }
+    class Telefone <<Value Object>> {
+        - ddd: String
+        - numero: String
+    }
+    class TipoTelefone {
+        - nome: String
+    }
+    
+    ' Heranças Estruturais do Domínio
+    EntidadeDominio <|-- Fornecedor
+    EntidadeDominio <|-- RegistroAlteracoesAuditoria
+    EntidadeDominio <|-- HistoricoStatus
+    EntidadeDominio <|-- Categoria
+    EntidadeDominio <|-- Estado
+    EntidadeDominio <|-- Pais
+    EntidadeDominio <|-- TipoLogradouro
+    EntidadeDominio <|-- TipoTelefone
+    EntidadeDominio <|-- Usuario
+    
+    Endereco <|-- EnderecoFornecedor
+    IInativavel <|.. Fornecedor
+
+    ' Layout interno do Domínio forçado direcionalmente
+    Fornecedor "1" *-down- "0..*" HistoricoStatus : registra >
+    HistoricoStatus "*" -down-> "1" Categoria : categorizado por >
+    
+    Fornecedor "1" *-left- "1" EnderecoFornecedor : localizado em >
+    Endereco "*" -down-> "1" Estado : estado >
+    Endereco "*" -down-> "1" Pais : pais >
+    Endereco "*" -down-> "1" TipoLogradouro : logradouro >
+    
+    Fornecedor "1" *-right- "1..*" Telefone : possui >
+    Telefone "*" -down-> "1" TipoTelefone : tipo >
+    
+    RegistroAlteracoesAuditoria "*" -down-> "1" Usuario : responsavel >
+}
+
+' ==========================================
+' ORQUESTRAÇÃO ARQUITETURAL (ESPINHA DORSAL)
+' ==========================================
+
+' 1. Eixo Principal (Top-Down)
+FornecedorController -down-> "1" IFachada : utiliza >
+FornecedorFacade -down-> "1" IDAO : utiliza >
+DAOGenerico -down.> EntidadeDominio : extrai metadados >
+
+' 2. Ramificações Laterais do Controller
+FornecedorController .right.> Resultado : devolve JSON >
+FornecedorController .right.> Filtro : recebe na requisição >
+FornecedorController ..> Usuario : recebe na requisição >
+FornecedorController ..> Fornecedor : recebe na requisição >
+
+' 3. Ramificações Laterais da Facade
+FornecedorFacade .left.> IStrategyValidacao : instancia e executa >
+FornecedorFacade ..> Resultado : constrói >
+FornecedorFacade ..> RegistroAlteracoesAuditoria : cria log >
+
+' 4. Acoplamentos Específicos
+ValidarCnpjUnico .down.> IDAO : utiliza para checar duplicidade >
+DAOGenerico .right.> Filtro : utiliza na busca >
+
+@enduml

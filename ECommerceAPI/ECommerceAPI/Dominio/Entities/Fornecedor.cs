@@ -1,216 +1,125 @@
-using System.Text.RegularExpressions;
-using ECommerceAPI.Dominio.Entities.Contato;
-using ECommerceAPI.Dominio.Entities.Endereco;
-using ECommerceAPI.Dominio.ExcecoesDominio;
+using ECommerceAPI.Dominio.Comum;
+using ECommerceAPI.Dominio.Entities.Contatos;
+using ECommerceAPI.Dominio.Entities.Enderecos;
+using ECommerceAPI.Dominio.Enums;
+using ECommerceAPI.Dominio.Interfaces;
 
 namespace ECommerceAPI.Dominio.Entities;
 
-public class Fornecedor : IInativavel
+public sealed class Fornecedor : EntidadeAuditavel, IInativavel
 {
-    private readonly List<HistoricoStatus> _historicosStatus = new();
+    private readonly List<Telefone> _telefones = [];
+    private readonly List<HistoricoStatus> _historicosStatus = [];
 
-    public int Id { get; private set; }
-    public string Codigo { get; private set; } = string.Empty;
     public string RazaoSocial { get; private set; } = string.Empty;
     public string NomeFantasia { get; private set; } = string.Empty;
     public string Cnpj { get; private set; } = string.Empty;
     public string Email { get; private set; } = string.Empty;
-    public bool IsAtivo { get; private set; }
-    public Telefone Telefone { get; private set; } = null!;
+    public StatusFornecedor StatusAtual { get; private set; }
     public EnderecoFornecedor Endereco { get; private set; } = null!;
 
+    // Propriedade transitória (ignorar no EF Core) usada pela Strategy antes de efetivar a mudança de status
+    public MovimentacaoStatusPendente? MovimentacaoPendente { get; private set; }
+
+    public IReadOnlyCollection<Telefone> Telefones => _telefones.AsReadOnly();
     public IReadOnlyCollection<HistoricoStatus> HistoricosStatus => _historicosStatus.AsReadOnly();
 
-    protected Fornecedor() { }
+    private Fornecedor() { }
 
     public Fornecedor(
-        string codigo,
         string razaoSocial,
         string nomeFantasia,
         string cnpj,
         string email,
-        Telefone telefone,
-        EnderecoFornecedor endereco)
+        EnderecoFornecedor endereco,
+        IEnumerable<Telefone> telefones)
     {
-        AlterarCodigo(codigo);
-        AtualizarDadosCadastrais(razaoSocial, nomeFantasia, cnpj, email, telefone, endereco);
-        IsAtivo = true; // Nasce ativo por padrão
-    }
-
-    public void AlterarCodigo(string codigo)
-    {
-        ValidarCodigo(codigo);
-        Codigo = codigo.Trim().ToUpper();
-    }
-
-    public void AlterarRazaoSocial(string razaoSocial)
-    {
-        ValidarRazaoSocial(razaoSocial);
-        RazaoSocial = razaoSocial.Trim();
-    }
-
-    public void AlterarNomeFantasia(string nomeFantasia)
-    {
-        ValidarNomeFantasia(nomeFantasia);
-        NomeFantasia = nomeFantasia.Trim();
-    }
-
-    public void AlterarCnpj(string cnpj)
-    {
-        ValidarCnpj(cnpj);
-        Cnpj = ExtrairApenasNumeros(cnpj);
-    }
-
-    public void AlterarEmail(string email)
-    {
-        ValidarEmail(email);
-        Email = email.Trim().ToLower();
-    }
-
-    public void AlterarTelefone(Telefone telefone)
-    {
-        ValidarTelefone(telefone);
-        Telefone = telefone;
-    }
-
-    public void AlterarEndereco(EnderecoFornecedor endereco)
-    {
-        ValidarEndereco(endereco);
+        RazaoSocial = razaoSocial?.Trim() ?? string.Empty;
+        NomeFantasia = nomeFantasia?.Trim() ?? string.Empty;
+        Cnpj = Normalizador.RemoverMascara(cnpj);
+        Email = email?.Trim() ?? string.Empty;
         Endereco = endereco;
+
+        if (telefones is not null)
+            _telefones.AddRange(telefones);
     }
 
+    // Usado pela Strategy DefinirStatusAtivo no fluxo de inclusão (P8.2)
+    public void DefinirStatusInicialAtivo() => StatusAtual = StatusFornecedor.Ativo;
+
+    // Preserva o Id, o StatusAtual e a instância rastreada de Endereco (fluxo A3.1 e P8.2)
     public void AtualizarDadosCadastrais(
         string razaoSocial,
         string nomeFantasia,
         string cnpj,
         string email,
-        Telefone telefone,
-        EnderecoFornecedor endereco)
+        EnderecoFornecedor novoEndereco,
+        IEnumerable<Telefone> novosTelefones)
     {
-        AlterarRazaoSocial(razaoSocial);
-        AlterarNomeFantasia(nomeFantasia);
-        AlterarCnpj(cnpj);
-        AlterarEmail(email);
-        AlterarTelefone(telefone);
-        AlterarEndereco(endereco);
+        RazaoSocial = razaoSocial?.Trim() ?? string.Empty;
+        NomeFantasia = nomeFantasia?.Trim() ?? string.Empty;
+        Cnpj = Normalizador.RemoverMascara(cnpj);
+        Email = email?.Trim() ?? string.Empty;
+
+        if (Endereco is null)
+        {
+            Endereco = novoEndereco;
+        }
+        else if (novoEndereco is not null)
+        {
+            Endereco.Atualizar(
+                novoEndereco.TipoLogradouroId,
+                novoEndereco.Logradouro,
+                novoEndereco.Numero,
+                novoEndereco.Complemento,
+                novoEndereco.Bairro,
+                novoEndereco.Cep,
+                novoEndereco.Cidade,
+                novoEndereco.EstadoId,
+                novoEndereco.PaisId);
+        }
+
+        _telefones.Clear();
+        if (novosTelefones is not null)
+            _telefones.AddRange(novosTelefones);
     }
 
-    public void Inativar(Categoria categoria, string justificativa, Usuario usuario)
+    // Prepara os dados para validação da Strategy ValidarMovimentacaoStatus sem alterar StatusAtual
+    public void DefinirMovimentacaoPendente(
+        TipoMovimentacaoStatus tipo,
+        Categoria? categoria,
+        string justificativa)
     {
-        if (!IsAtivo)
-            throw new ExcecaoDominio("O Fornecedor já se encontra inativo no sistema.");
-
-        HistoricoStatus.ValidarCategoria(categoria, "FORNECEDOR");
-        HistoricoStatus.ValidarJustificativa(justificativa);
-        HistoricoStatus.ValidarUsuarioResponsavel(usuario);
-
-        IsAtivo = false;
-
-        var historico = new HistoricoStatus(
-            fornecedorId: Id > 0 ? Id : 1,
-            tipoEvento: "INATIVACAO",
-            categoria: categoria,
-            justificativa: justificativa,
-            usuarioResponsavel: usuario
-        );
-
-        _historicosStatus.Add(historico);
+        MovimentacaoPendente = new MovimentacaoStatusPendente(
+            tipo,
+            categoria,
+            justificativa?.Trim() ?? string.Empty);
     }
 
-    public void Ativar(Categoria categoria, string justificativa, Usuario usuario)
+    public void Inativar(int categoriaId, string justificativa, int usuarioId)
     {
-        if (IsAtivo)
-            throw new ExcecaoDominio("O Fornecedor já se encontra ativo no sistema.");
-
-        HistoricoStatus.ValidarCategoria(categoria, "FORNECEDOR");
-        HistoricoStatus.ValidarJustificativa(justificativa);
-        HistoricoStatus.ValidarUsuarioResponsavel(usuario);
-
-        IsAtivo = true;
-
-        var historico = new HistoricoStatus(
-            fornecedorId: Id > 0 ? Id : 1,
-            tipoEvento: "ATIVACAO",
-            categoria: categoria,
-            justificativa: justificativa,
-            usuarioResponsavel: usuario
-        );
-
-        _historicosStatus.Add(historico);
+        StatusAtual = StatusFornecedor.Inativo;
+        MovimentacaoPendente = null;
+        _historicosStatus.Add(new HistoricoStatus(
+            Id,
+            TipoMovimentacaoStatus.Inativacao,
+            categoriaId,
+            justificativa,
+            usuarioId));
     }
 
-    public static void ValidarCodigo(string codigo)
+    public void Ativar(int categoriaId, string justificativa, int usuarioId)
     {
-        if (string.IsNullOrWhiteSpace(codigo))
-            throw new ExcecaoDominio("O Código do Fornecedor é obrigatório.");
-
-        string codigoLimpo = codigo.Trim();
-        if (codigoLimpo.Length > 10)
-            throw new ExcecaoDominio($"O Código do Fornecedor excede o limite máximo de 10 caracteres. Escreveu {codigoLimpo.Length} caracteres.");
+        StatusAtual = StatusFornecedor.Ativo;
+        MovimentacaoPendente = null;
+        _historicosStatus.Add(new HistoricoStatus(
+            Id,
+            TipoMovimentacaoStatus.Ativacao,
+            categoriaId,
+            justificativa,
+            usuarioId));
     }
 
-    public static void ValidarRazaoSocial(string razaoSocial)
-    {
-        if (string.IsNullOrWhiteSpace(razaoSocial))
-            throw new ExcecaoDominio("A Razão Social é obrigatória. Informe o nome jurídico oficial da empresa (ex: Leitura Distribuidora Lda).");
-
-        string textoLimpo = razaoSocial.Trim();
-        if (textoLimpo.Length > 100)
-            throw new ExcecaoDominio($"A Razão Social deve ter no máximo 100 caracteres. Escreveu {textoLimpo.Length} caracteres.");
-    }
-
-    public static void ValidarNomeFantasia(string nomeFantasia)
-    {
-        if (string.IsNullOrWhiteSpace(nomeFantasia))
-            throw new ExcecaoDominio("O Nome Fantasia é obrigatório. Informe o nome comercial da empresa (ex: Leitura Livros).");
-
-        string textoLimpo = nomeFantasia.Trim();
-        if (textoLimpo.Length > 60)
-            throw new ExcecaoDominio($"O Nome Fantasia deve ter no máximo 60 caracteres. Escreveu {textoLimpo.Length} caracteres.");
-    }
-
-    public static void ValidarCnpj(string cnpj)
-    {
-        if (string.IsNullOrWhiteSpace(cnpj))
-            throw new ExcecaoDominio("O CNPJ é obrigatório. Digite os 14 números do CNPJ (ex: 11.222.333/0001-44).");
-
-        string apenasNumeros = ExtrairApenasNumeros(cnpj);
-
-        if (apenasNumeros.Length != 14)
-            throw new ExcecaoDominio($"O CNPJ '{cnpj}' é inválido. O CNPJ deve conter exatamente 14 dígitos numéricos.");
-    }
-
-    public static void ValidarEmail(string email)
-    {
-        if (string.IsNullOrWhiteSpace(email))
-            throw new ExcecaoDominio("O E-mail é obrigatório. Informe o e-mail de contacto corporativo do fornecedor.");
-
-        string textoLimpo = email.Trim();
-        if (textoLimpo.Length > 100)
-            throw new ExcecaoDominio($"O E-mail excede o limite máximo de 100 caracteres. Escreveu {textoLimpo.Length} caracteres.");
-
-        string padraoEmail = @"^[^@\s]+@[^@\s]+\.[^@\s]+$";
-        if (!Regex.IsMatch(textoLimpo, padraoEmail))
-            throw new ExcecaoDominio($"O e-mail '{email}' é inválido. O formato correto deve conter o nome do utilizador, o símbolo '@' e o domínio (ex: contacto@fornecedor.pt).");
-    }
-
-    public static void ValidarTelefone(Telefone telefone)
-    {
-        if (telefone == null)
-            throw new ExcecaoDominio("O Telefone é obrigatório. Preencha o tipo, indicativo e o número do telefone.");
-    }
-
-    public static void ValidarEndereco(EnderecoFornecedor endereco)
-    {
-        if (endereco == null)
-            throw new ExcecaoDominio("O Endereço do fornecedor é obrigatório. Preencha todos os campos do endereço corporativo.");
-    }
-
-    private static string ExtrairApenasNumeros(string texto)
-    {
-        if (string.IsNullOrEmpty(texto))
-            return string.Empty;
-
-        return Regex.Replace(texto, @"[^\d]", "");
-    }
+    // Regra RN0086: somente fornecedores ativos podem entrar em estoque (RN0050)
+    public bool PodeFornecer() => StatusAtual == StatusFornecedor.Ativo;
 }
