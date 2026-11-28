@@ -5,10 +5,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Novo Fornecedor - Cadastro</title>
-    <link rel="stylesheet" href="global.css">
-    <link rel="stylesheet" href="form-fornecedores.css">
+    <link rel="stylesheet" href="estilos.css">
 </head>
-<body>
+<body data-tela="cadastro">
     <header class="site-header">
         <div class="header-container">
             <div class="site-branding">
@@ -101,10 +100,7 @@
                                 <span class="select-value">Selecione...</span>
                                 <input type="hidden" name="tipoTelefone" required>
                                 <ul class="select-options">
-                                    <li class="option disabled">Selecione...</li>
-                                    <li class="option" data-value="Comercial">Comercial</li>
-                                    <li class="option" data-value="Celular">Celular</li>
-                                    <li class="option" data-value="Fixo">Fixo</li>
+                                    <li class="option" data-value="">Selecione...</li>
                                 </ul>
                             </div>
                         </div>
@@ -131,12 +127,7 @@
                                 <span class="select-value">Selecione...</span>
                                 <input type="hidden" name="tipoLogradouro" required>
                                 <ul class="select-options">
-                                    <li class="option disabled">Selecione...</li>
-                                    <li class="option" data-value="Rua">Rua</li>
-                                    <li class="option" data-value="Avenida">Avenida</li>
-                                    <li class="option" data-value="Rodovia">Rodovia</li>
-                                    <li class="option" data-value="Praça">Praça</li>
-                                    <li class="option" data-value="Estrada">Estrada</li>
+                                    <li class="option" data-value="">Selecione...</li>
                                 </ul>
                             </div>
                         </div>
@@ -183,11 +174,7 @@
                                 <span class="select-value">Selecione...</span>
                                 <input type="hidden" name="estadoEndereco" required>
                                 <ul class="select-options">
-                                    <li class="option disabled">Selecione...</li>
-                                    <li class="option" data-value="SP">São Paulo</li>
-                                    <li class="option" data-value="RJ">Rio de Janeiro</li>
-                                    <li class="option" data-value="MG">Minas Gerais</li>
-                                    <li class="option" data-value="PR">Paraná</li>
+                                    <li class="option" data-value="">Selecione...</li>
                                 </ul>
                             </div>
                         </div>
@@ -198,8 +185,7 @@
                                 <span class="select-value">Selecione...</span>
                                 <input type="hidden" name="paisEndereco" required>
                                 <ul class="select-options">
-                                    <li class="option disabled">Selecione...</li>
-                                    <li class="option" data-value="BR">Brasil</li>
+                                    <li class="option" data-value="">Selecione...</li>
                                 </ul>
                             </div>
                         </div>
@@ -214,8 +200,6 @@
         </section>
     </main>
 
-    <script src="script.js"></script>
-    <script src="fornecedores-dados.js"></script>
-    <script src="tela-cadastro.js"></script>
+    <script src="app.js"></script>
 </body>
 </html>
