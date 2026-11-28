@@ -1,0 +1,108 @@
+﻿@startuml SD_AlterarFornecedor
+title sd CDU01 — Alterar Fornecedor (Fluxos A2 + A3)
+scale max 4096*4096
+hide footbox
+skinparam sequenceMessageAlign left
+skinparam responseMessageBelowArrow true
+skinparam maxMessageSize 260
+
+actor "Administrador" as ADM
+boundary ":TelaCadastroFornecedor" as TELA
+control ":FornecedorController" as CTRL
+participant ":FornecedorRequest" as REQ
+participant "FornecedorResponse" as RESP
+entity "dadosAtualizados\n:Fornecedor" as NOVO
+entity "fornecedor\n:Fornecedor" as FORN
+entity ":EnderecoFornecedor" as END
+control ":FornecedorFacade" as FAC
+participant ":Resultado<Fornecedor>" as RES
+control ":ValidarDadosObrigatoriosFornecedor" as S1
+control ":ValidarCnpj" as S2
+control ":ValidarEmail" as S3
+control ":ValidarTelefones" as S4
+control ":ValidarEnderecoFornecedor" as S5
+control ":ValidarCnpjUnico" as S6
+database ":FornecedorDao" as FDAO
+database ":AuditoriaDao" as ADAO
+
+ADM -> TELA : 1: editar dados do fornecedor selecionado (A3.1)
+ADM -> TELA : 2: Salvar (A3.2.a)
+activate TELA
+TELA -> CTRL : 2.1: Alterar(id : int, request : FornecedorRequest, usuarioId : int?) : Task<IActionResult>\n[PUT /api/fornecedores/{id}]
+activate CTRL
+
+CTRL -> REQ : 2.1.1: ParaEntidade() : Fornecedor
+activate REQ
+REQ -> NOVO : 2.1.1.1: Fornecedor(razaoSocial, nomeFantasia, cnpj, email, endereco, telefones)
+note right of NOVO : EnderecoFornecedor e Telefones\ncriados como no Incluir
+REQ --> CTRL : dadosAtualizados
+deactivate REQ
+
+CTRL -> FAC : 2.1.2: AlterarAsync(id, dadosAtualizados, usuarioId) : Task<Resultado<Fornecedor>>
+activate FAC
+FAC -> RES : 2.1.2.1: Resultado<Fornecedor>()
+FAC -> FAC : 2.1.2.2: ObterUsuarioAutorizadoAsync(usuarioId, "FORNECEDOR_ALTERAR", mensagemNegada, resultado) : Task<Usuario?>
+note right of FAC : mesmo detalhamento do Incluir\n(ObterPorIdAsync + PossuiPermissao)
+
+' --- A2: consulta pontual ---
+FAC -> FDAO : 2.1.2.3: ObterPorIdAsync(id) : Task<Fornecedor?>
+FDAO --> FAC : fornecedor (com endereço, telefones e histórico)
+opt fornecedor = null
+  FAC -> RES : 2.1.2.3.1: AddMensagem("Fornecedor não encontrado.") : void
+  FAC --> CTRL : resultado (com erro)
+end
+
+FAC -> FAC : 2.1.2.4: CriarSnapshot(fornecedor) : object
+note right of FAC : snapshot "Antes"
+
+' --- A3: aplica alterações preservando Id e StatusAtual ---
+FAC -> FORN : 2.1.2.5: AtualizarDadosCadastrais(razaoSocial, nomeFantasia, cnpj, email, novoEndereco, novosTelefones) : void
+activate FORN
+FORN -> END : 2.1.2.5.1: Atualizar(tipoLogradouroId, logradouro, numero, complemento, bairro, cep, cidade, estadoId, paisId) : void
+deactivate FORN
+note right of FORN : P8.2 — StatusAtual mantido
+
+' --- P6 / P7 com _regrasAlterar ---
+FAC -> FAC : 2.1.2.6: ExecutarStrategiesAsync(fornecedor, _regrasAlterar, resultado) : Task
+activate FAC
+FAC -> S1 : 2.1.2.6.1: ProcessarAsync(fornecedor) : Task<string?>
+FAC -> S2 : 2.1.2.6.2: ProcessarAsync(fornecedor) : Task<string?>
+FAC -> S3 : 2.1.2.6.3: ProcessarAsync(fornecedor) : Task<string?>
+FAC -> S4 : 2.1.2.6.4: ProcessarAsync(fornecedor) : Task<string?>
+FAC -> S5 : 2.1.2.6.5: ProcessarAsync(fornecedor) : Task<string?>
+FAC -> S6 : 2.1.2.6.6: ProcessarAsync(fornecedor) : Task<string?>
+activate S6
+S6 -> FDAO : 2.1.2.6.6.1: ConsultarAsync(filtro : FiltroFornecedor { Cnpj }) : Task<List<Fornecedor>>
+note right of S6 : A3.2 — desconsidera o próprio\nfornecedor (x.Id != f.Id)
+deactivate S6
+deactivate FAC
+
+FAC -> RES : 2.1.2.7: TemErro() : bool
+alt TemErro() = true  (E1 / E2)
+  FAC --> CTRL : resultado (mensagens de erro)
+else sem erros
+  FAC -> FDAO : 2.1.2.8: IniciarTransacaoAsync() : Task
+  FAC -> FDAO : 2.1.2.9: AlterarAsync(fornecedor) : Task
+  FAC -> FAC : 2.1.2.10: CriarSnapshot(fornecedor) : object
+  note right of FAC : snapshot "Depois"
+  FAC -> FAC : 2.1.2.11: RegistrarAuditoriaAsync(fornecedor.Id, snapshot, usuario.Id) : Task
+  activate FAC
+  FAC -> ADAO : 2.1.2.11.1: SalvarAsync(auditoria) : Task
+  note right of ADAO : RNF0012 — Operacao "ALTERACAO"\ncom Antes e Depois
+  deactivate FAC
+  FAC -> FDAO : 2.1.2.12: ConfirmarTransacaoAsync() : Task
+  FAC -> RES : 2.1.2.13: AddEntidade(fornecedor) : void
+  FAC --> CTRL : resultado
+end
+deactivate FAC
+
+CTRL -> CTRL : 2.1.3: ResponderItem(resultado, 200) : IActionResult
+activate CTRL
+CTRL -> RES : 2.1.3.1: TemErro() : bool
+CTRL -> RESP : 2.1.3.2: DeEntidade(fornecedor) : FornecedorResponse
+deactivate CTRL
+CTRL --> TELA : 200 OK — ApiResponse<FornecedorResponse> (ou 400 BadRequest)
+deactivate CTRL
+TELA --> ADM : "operação efetuada com sucesso" ou mensagens de erro
+deactivate TELA
+@enduml

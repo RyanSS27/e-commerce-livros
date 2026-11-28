@@ -1,0 +1,140 @@
+﻿@startuml SD_IncluirFornecedor
+title sd CDU01 — Incluir Fornecedor (Fluxo Principal P4 a P8)
+scale max 4096*4096
+hide footbox
+skinparam sequenceMessageAlign left
+skinparam responseMessageBelowArrow true
+skinparam maxMessageSize 260
+
+actor "Administrador" as ADM
+boundary ":TelaCadastroFornecedor" as TELA
+control ":FornecedorController" as CTRL
+participant ":FornecedorRequest" as REQ
+participant "FornecedorResponse" as RESP
+entity ":EnderecoFornecedor" as END
+entity ":Telefone" as TEL
+entity ":Fornecedor" as FORN
+control ":FornecedorFacade" as FAC
+participant ":Resultado<Fornecedor>" as RES
+entity ":Usuario" as USU
+control ":ValidarDadosObrigatoriosFornecedor" as S1
+control ":ValidarCnpj" as S2
+control ":ValidarEmail" as S3
+control ":ValidarTelefones" as S4
+control ":ValidarEnderecoFornecedor" as S5
+control ":ValidarEndereco" as VE
+control ":ValidarCnpjUnico" as S6
+control ":DefinirStatusAtivo" as S7
+control ":ComplementarDataCadastro" as S8
+database ":DominioDao<T>" as DDAO
+database ":FornecedorDao" as FDAO
+entity ":RegistroAlteracoesAuditoria" as AUD
+database ":AuditoriaDao" as ADAO
+
+' ===== P4 / P5 — Tela -> Controller =====
+ADM -> TELA : 1: preencher dados cadastrais, telefone e endereço (P4)
+ADM -> TELA : 2: Salvar (P5.a)
+activate TELA
+TELA -> CTRL : 2.1: Salvar(request : FornecedorRequest, usuarioId : int?) : Task<IActionResult>\n[POST /api/fornecedores + X-Usuario-Id]
+activate CTRL
+
+' ===== Montagem das entidades (DTO -> domínio) =====
+CTRL -> REQ : 2.1.1: ParaEntidade() : Fornecedor
+activate REQ
+REQ -> END : 2.1.1.1: EnderecoFornecedor(tipoLogradouroId, logradouro, numero, complemento, bairro, cep, cidade, estadoId, paisId)
+loop para cada TelefoneDto
+  REQ -> TEL : 2.1.1.2: Telefone(tipoTelefoneId, ddd, numero)
+end
+REQ -> FORN : 2.1.1.3: Fornecedor(razaoSocial, nomeFantasia, cnpj, email, endereco, telefones)
+note right of FORN : CNPJ, CEP, DDD e número\nnormalizados (sem máscara)
+REQ --> CTRL : fornecedor
+deactivate REQ
+
+' ===== Facade =====
+CTRL -> FAC : 2.1.2: SalvarAsync(fornecedor : Fornecedor, usuarioId : int?) : Task<Resultado<Fornecedor>>
+activate FAC
+FAC -> RES : 2.1.2.1: Resultado<Fornecedor>()
+
+' --- Permissão (P3 / pré-condição 7.1) ---
+FAC -> FAC : 2.1.2.2: ObterUsuarioAutorizadoAsync(usuarioId, "FORNECEDOR_INCLUIR", mensagemNegada, resultado) : Task<Usuario?>
+activate FAC
+FAC -> DDAO : 2.1.2.2.1: ObterPorIdAsync(idResolvido) : Task<Usuario?>
+DDAO --> FAC : usuario
+FAC -> USU : 2.1.2.2.2: PossuiPermissao("FORNECEDOR_INCLUIR") : bool
+deactivate FAC
+opt usuário inexistente ou sem permissão
+  FAC -> RES : 2.1.2.2.3: AddMensagem(mensagem) : void
+  FAC --> CTRL : resultado (com erro)
+end
+
+' --- Strategies (P6 / P7 / P8.2) ---
+FAC -> FAC : 2.1.2.3: ExecutarStrategiesAsync(fornecedor, _regrasSalvar, resultado) : Task
+activate FAC
+note over FAC, S8 : percorre _regrasSalvar na ordem; todo retorno não nulo vira resultado.AddMensagem(erro)\n(as mensagens são acumuladas, não para na primeira falha)
+FAC -> S1 : 2.1.2.3.1: ProcessarAsync(fornecedor) : Task<string?>
+note right of S1 : RN0081
+FAC -> S2 : 2.1.2.3.2: ProcessarAsync(fornecedor) : Task<string?>
+FAC -> S3 : 2.1.2.3.3: ProcessarAsync(fornecedor) : Task<string?>
+FAC -> S4 : 2.1.2.3.4: ProcessarAsync(fornecedor) : Task<string?>
+activate S4
+S4 -> DDAO : 2.1.2.3.4.1: ObterPorIdAsync(tipoTelefoneId) : Task<TipoTelefone?>
+deactivate S4
+FAC -> S5 : 2.1.2.3.5: ProcessarAsync(fornecedor) : Task<string?>
+activate S5
+note right of S5 : RN0082
+S5 -> VE : 2.1.2.3.5.1: ValidarCamposComunsAsync(endereco) : Task<List<string>>
+activate VE
+VE -> DDAO : 2.1.2.3.5.1.1: ObterPorIdAsync(tipoLogradouroId) : Task<TipoLogradouro?>
+VE -> DDAO : 2.1.2.3.5.1.2: ObterPorIdAsync(estadoId) : Task<Estado?>
+VE -> DDAO : 2.1.2.3.5.1.3: ObterPorIdAsync(paisId) : Task<Pais?>
+VE --> S5 : erros
+deactivate VE
+deactivate S5
+FAC -> S6 : 2.1.2.3.6: ProcessarAsync(fornecedor) : Task<string?>
+activate S6
+note right of S6 : RN0083 / P7
+S6 -> FDAO : 2.1.2.3.6.1: ConsultarAsync(filtro : FiltroFornecedor { Cnpj }) : Task<List<Fornecedor>>
+FDAO --> S6 : fornecedores com o mesmo CNPJ
+deactivate S6
+FAC -> S7 : 2.1.2.3.7: ProcessarAsync(fornecedor) : Task<string?>
+activate S7
+S7 -> FORN : 2.1.2.3.7.1: DefinirStatusInicialAtivo() : void
+note right of FORN : P8.2 — status ATIVO
+deactivate S7
+FAC -> S8 : 2.1.2.3.8: ProcessarAsync(fornecedor) : Task<string?>
+note right of S8 : DtCadastro = DateTime.UtcNow
+deactivate FAC
+
+FAC -> RES : 2.1.2.4: TemErro() : bool
+
+alt TemErro() = true  (E1 — dados obrigatórios / E2 — CNPJ já cadastrado)
+  FAC --> CTRL : resultado (mensagens de erro)
+else sem erros — P8 persistir
+  FAC -> FDAO : 2.1.2.5: IniciarTransacaoAsync() : Task
+  FAC -> FDAO : 2.1.2.6: SalvarAsync(fornecedor) : Task
+  note right of FDAO : gera o Código do Fornecedor\n(Id — RNF0081)
+  FAC -> FAC : 2.1.2.7: CriarSnapshot(fornecedor) : object
+  FAC -> FAC : 2.1.2.8: RegistrarAuditoriaAsync(fornecedor.Id, snapshot, usuario.Id) : Task
+  activate FAC
+  FAC -> AUD : 2.1.2.8.1: RegistroAlteracoesAuditoria("fornecedores", registroId, dadosAlterados, usuarioId)
+  FAC -> ADAO : 2.1.2.8.2: SalvarAsync(auditoria) : Task
+  note right of ADAO : P8.3 / RNF0012 —\ndata, hora, usuário e dados
+  deactivate FAC
+  FAC -> FDAO : 2.1.2.9: ConfirmarTransacaoAsync() : Task
+  FAC -> RES : 2.1.2.10: AddEntidade(fornecedor) : void
+  note over FAC, FDAO : em exceção: DesfazerTransacaoAsync() + AddMensagem("Não foi possível concluir o cadastro do fornecedor.")
+  FAC --> CTRL : resultado
+end
+deactivate FAC
+
+' ===== Resposta HTTP =====
+CTRL -> CTRL : 2.1.3: ResponderItem(resultado, 201) : IActionResult
+activate CTRL
+CTRL -> RES : 2.1.3.1: TemErro() : bool
+CTRL -> RESP : 2.1.3.2: DeEntidade(fornecedor) : FornecedorResponse
+deactivate CTRL
+CTRL --> TELA : 201 Created — ApiResponse<FornecedorResponse>\n(ou 400 BadRequest com as mensagens)
+deactivate CTRL
+TELA --> ADM : código do fornecedor + "operação efetuada com sucesso" (P8.1)\nou campos/mensagens de erro (E1, E2)
+deactivate TELA
+@enduml

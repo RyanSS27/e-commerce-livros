@@ -1,0 +1,95 @@
+﻿@startuml SD_InativarAtivarFornecedor
+title sd CDU01 — Inativar Fornecedor (Fluxos A2 + A4) — Ativar (A5) é análogo
+scale max 4096*4096
+hide footbox
+skinparam sequenceMessageAlign left
+skinparam responseMessageBelowArrow true
+skinparam maxMessageSize 260
+
+actor "Administrador" as ADM
+boundary ":TelaMovimentacaoStatus" as TELA
+control ":FornecedorController" as CTRL
+participant "FornecedorResponse" as RESP
+control ":FornecedorFacade" as FAC
+participant ":Resultado<Fornecedor>" as RES
+entity "fornecedor\n:Fornecedor" as FORN
+entity ":MovimentacaoStatusPendente" as MOV
+entity ":HistoricoStatus" as HIST
+control ":ValidarMovimentacaoStatus" as S1
+database ":FornecedorDao" as FDAO
+database ":DominioDao<Categoria>" as CDAO
+database ":AuditoriaDao" as ADAO
+
+ADM -> TELA : 1: informar categoria de inativação e justificativa (A4.1)
+ADM -> TELA : 2: Confirmar (A4.2)
+activate TELA
+TELA -> CTRL : 2.1: Inativar(id : int, request : MovimentarStatusRequest, usuarioId : int?) : Task<IActionResult>\n[PATCH /api/fornecedores/{id}/inativar]
+activate CTRL
+CTRL -> FAC : 2.1.1: InativarAsync(id, request.CategoriaId, request.Justificativa, usuarioId) : Task<Resultado<Fornecedor>>
+activate FAC
+FAC -> FAC : 2.1.1.1: AlterarStatusAsync(id, TipoMovimentacaoStatus.Inativacao, "FORNECEDOR_INATIVAR", categoriaId, justificativa, usuarioId) : Task<Resultado<Fornecedor>>
+activate FAC
+FAC -> RES : 2.1.1.1.1: Resultado<Fornecedor>()
+FAC -> FAC : 2.1.1.1.2: ObterUsuarioAutorizadoAsync(usuarioId, "FORNECEDOR_INATIVAR", mensagemNegada, resultado) : Task<Usuario?>
+
+' --- A2: consulta pontual ---
+FAC -> FDAO : 2.1.1.1.3: ObterPorIdAsync(id) : Task<Fornecedor?>
+FDAO --> FAC : fornecedor
+opt fornecedor = null
+  FAC -> RES : 2.1.1.1.3.1: AddMensagem("Fornecedor não encontrado.") : void
+end
+
+' --- prepara a movimentação para a Strategy ---
+FAC -> CDAO : 2.1.1.1.4: ObterPorIdAsync(categoriaId) : Task<Categoria?>
+CDAO --> FAC : categoria
+FAC -> FORN : 2.1.1.1.5: DefinirMovimentacaoPendente(tipo, categoria, justificativa) : void
+activate FORN
+FORN -> MOV : 2.1.1.1.5.1: MovimentacaoStatusPendente(tipo, categoria, justificativa)
+deactivate FORN
+
+' --- A4.3 / RN0084 ---
+FAC -> FAC : 2.1.1.1.6: ExecutarStrategiesAsync(fornecedor, _regrasMovimentacaoStatus, resultado) : Task
+activate FAC
+FAC -> S1 : 2.1.1.1.6.1: ProcessarAsync(fornecedor) : Task<string?>
+note right of S1 : já inativo? categoria existe e é do tipo\nInativacao? justificativa informada (<= 255)?
+deactivate FAC
+
+FAC -> RES : 2.1.1.1.7: TemErro() : bool
+alt TemErro() = true  (E4 — categoria ou justificativa não informada)
+  FAC --> CTRL : resultado (mensagens de erro)
+else sem erros — A4.4
+  FAC -> FAC : 2.1.1.1.8: CriarSnapshot(fornecedor) : object
+  FAC -> FORN : 2.1.1.1.9: Inativar(categoriaId, justificativa, usuario.Id) : void
+  activate FORN
+  note right of FORN : StatusAtual = Inativo\nMovimentacaoPendente = null
+  FORN -> HIST : 2.1.1.1.9.1: HistoricoStatus(Id, Inativacao, categoriaId, justificativa, usuarioId)
+  deactivate FORN
+  FAC -> FDAO : 2.1.1.1.10: IniciarTransacaoAsync() : Task
+  FAC -> FDAO : 2.1.1.1.11: AlterarAsync(fornecedor) : Task
+  FAC -> FAC : 2.1.1.1.12: RegistrarAuditoriaAsync(fornecedor.Id, snapshot, usuario.Id) : Task
+  activate FAC
+  FAC -> ADAO : 2.1.1.1.12.1: SalvarAsync(auditoria) : Task
+  note right of ADAO : RNF0012 — Operacao "INATIVACAO",\nAntes, Depois, categoria e justificativa
+  deactivate FAC
+  FAC -> FDAO : 2.1.1.1.13: ConfirmarTransacaoAsync() : Task
+  FAC -> RES : 2.1.1.1.14: AddEntidade(fornecedor) : void
+  FAC --> CTRL : resultado
+end
+deactivate FAC
+deactivate FAC
+
+CTRL -> CTRL : 2.1.2: ResponderItem(resultado, 200) : IActionResult
+activate CTRL
+CTRL -> RES : 2.1.2.1: TemErro() : bool
+CTRL -> RESP : 2.1.2.2: DeEntidade(fornecedor) : FornecedorResponse
+deactivate CTRL
+CTRL --> TELA : 200 OK — ApiResponse<FornecedorResponse> (ou 400 BadRequest)
+deactivate CTRL
+TELA --> ADM : "operação efetuada com sucesso" (A4.5) ou mensagens (E4)
+deactivate TELA
+
+note across
+  <b>Ativar (A5):</b> mesmo fluxo trocando Inativar → Ativar(id, request, usuarioId) [PATCH /{id}/ativar],
+  InativarAsync → AtivarAsync, TipoMovimentacaoStatus.Ativacao, permissão "FORNECEDOR_ATIVAR" e fornecedor.Ativar(...) (StatusAtual = Ativo — RN0085 / RN0086).
+end note
+@enduml

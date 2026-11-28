@@ -1,0 +1,540 @@
+﻿@startuml DiagramaClasses_ManterFornecedor
+set separator none
+scale max 4096*4096
+
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam roundcorner 6
+skinparam nodesep 18
+skinparam ranksep 40
+skinparam packageStyle rectangle
+hide circle
+hide empty members
+
+skinparam class {
+  BorderColor #333333
+  ArrowColor #333333
+  BackgroundColor<<boundary>> #99EE77
+  BackgroundColor<<control>> #FFFFCC
+  BackgroundColor<<entity>> #66CCFF
+  BackgroundColor<<dao>> #FFCCCC
+  BackgroundColor<<dto>> #EEEEEE
+  BackgroundColor<<enum>> #DDEEFF
+}
+
+title Diagrama de Classes — CDU01 Manter Cadastro de Fornecedores
+
+' =========================================================
+' FRONT-END (VIEW / BOUNDARY)
+' =========================================================
+package "Front-end (View)" {
+  class TelaBuscaFornecedores <<boundary>> {
+    - txtCodigo : input
+    - txtRazaoSocial : input
+    - txtNomeFantasia : input
+    - txtCnpj : input
+    - txtCidade : input
+    - cbEstado : select
+    - cbStatus : select
+    - tblResultado : table
+    - btBuscar : button
+    - btNovo : button
+    - btVisualizar : button
+    - btAlterar : button
+    - btInativar : button
+    - btAtivar : button
+  }
+
+  class TelaCadastroFornecedor <<boundary>> {
+    - txtCodigo : input
+    - txtRazaoSocial : input
+    - txtNomeFantasia : input
+    - txtCnpj : input
+    - txtEmail : input
+    - cbTipoTelefone : select
+    - txtDdd : input
+    - txtTelefone : input
+    - cbTipoLogradouro : select
+    - txtLogradouro : input
+    - txtNumero : input
+    - txtComplemento : input
+    - txtBairro : input
+    - txtCep : input
+    - txtCidade : input
+    - cbEstado : select
+    - cbPais : select
+    - btSalvar : button
+    - btCancelar : button
+  }
+
+  class TelaMovimentacaoStatus <<boundary>> {
+    - cbCategoria : select
+    - txtJustificativa : textarea
+    - btConfirmar : button
+    - btCancelar : button
+  }
+}
+
+' =========================================================
+' WEBAPI (CONTROLLER + DTOs)
+' =========================================================
+package "WebApi" {
+  class FornecedorController <<control>> {
+    - _fachada : IFachada<Fornecedor>
+    + FornecedorController(fachada : IFachada<Fornecedor>)
+    + Consultar(query : ConsultarFornecedorQuery, usuarioId : int?) : Task<IActionResult>
+    + Visualizar(id : int, usuarioId : int?) : Task<IActionResult>
+    + Salvar(request : FornecedorRequest, usuarioId : int?) : Task<IActionResult>
+    + Alterar(id : int, request : FornecedorRequest, usuarioId : int?) : Task<IActionResult>
+    + Inativar(id : int, request : MovimentarStatusRequest, usuarioId : int?) : Task<IActionResult>
+    + Ativar(id : int, request : MovimentarStatusRequest, usuarioId : int?) : Task<IActionResult>
+    - ResponderItem(resultado : Resultado<Fornecedor>, statusSucesso : int) : IActionResult
+    - ResponderLista(resultado : Resultado<Fornecedor>) : IActionResult
+  }
+
+  class FornecedorRequest <<dto>> {
+    + RazaoSocial : string
+    + NomeFantasia : string
+    + Cnpj : string
+    + Email : string
+    + Endereco : EnderecoDto?
+    + Telefones : List<TelefoneDto>
+    + ParaEntidade() : Fornecedor
+  }
+
+  class ConsultarFornecedorQuery <<dto>> {
+    + Codigo : int?
+    + RazaoSocial : string?
+    + NomeFantasia : string?
+    + Cnpj : string?
+    + Cidade : string?
+    + EstadoId : int?
+    + Status : StatusFornecedor?
+    + ParaFiltro() : FiltroFornecedor
+  }
+
+  class MovimentarStatusRequest <<dto>> {
+    + CategoriaId : int
+    + Justificativa : string
+  }
+
+  class FornecedorResponse <<dto>> {
+    + Codigo : int
+    + DtCadastro : DateTime
+    + RazaoSocial : string
+    + NomeFantasia : string
+    + Cnpj : string
+    + Email : string
+    + Status : string
+    + Endereco : EnderecoDto?
+    + Telefones : List<TelefoneDto>
+    + HistoricosStatus : List<HistoricoStatusDto>
+    + {static} DeEntidade(f : Fornecedor) : FornecedorResponse
+  }
+
+  class EnderecoDto <<dto>> {
+    + TipoLogradouroId : int
+    + Logradouro : string
+    + Numero : string
+    + Complemento : string?
+    + Bairro : string
+    + Cep : string
+    + Cidade : string
+    + EstadoId : int
+    + PaisId : int
+  }
+
+  class TelefoneDto <<dto>> {
+    + TipoTelefoneId : int
+    + Ddd : string
+    + Numero : string
+  }
+
+  class HistoricoStatusDto <<dto>> {
+    + Id : int
+    + TipoEvento : string
+    + CategoriaId : int
+    + Justificativa : string
+    + UsuarioId : int
+    + DataHora : DateTime
+  }
+
+  class "ApiResponse<T>" as ApiResponse <<dto>> {
+    + Sucesso : bool
+    + Mensagens : IReadOnlyList<string>
+    + Dados : T?
+  }
+}
+
+' =========================================================
+' APLICACAO (FACADE + STRATEGY + CONTRATOS)
+' =========================================================
+package "Aplicacao" {
+  interface "IFachada<T>" as IFachada {
+    + SalvarAsync(entidade : T, usuarioId : int?) : Task<Resultado<T>>
+    + AlterarAsync(id : int, entidade : T, usuarioId : int?) : Task<Resultado<T>>
+    + InativarAsync(id : int, categoriaId : int, justificativa : string, usuarioId : int?) : Task<Resultado<T>>
+    + AtivarAsync(id : int, categoriaId : int, justificativa : string, usuarioId : int?) : Task<Resultado<T>>
+    + ConsultarAsync(filtro : Filtro, usuarioId : int?) : Task<Resultado<T>>
+    + VisualizarAsync(id : int, usuarioId : int?) : Task<Resultado<T>>
+  }
+
+  class FornecedorFacade <<control>> {
+    - _fornecedorDao : IDAO<Fornecedor>
+    - _auditoriaDao : IDAO<RegistroAlteracoesAuditoria>
+    - _categoriaDao : IDAO<Categoria>
+    - _usuarioDao : IDAO<Usuario>
+    - _regrasSalvar : IReadOnlyList<IStrategy>
+    - _regrasAlterar : IReadOnlyList<IStrategy>
+    - _regrasMovimentacaoStatus : IReadOnlyList<IStrategy>
+    + SalvarAsync(fornecedor : Fornecedor, usuarioId : int?) : Task<Resultado<Fornecedor>>
+    + AlterarAsync(id : int, dadosAtualizados : Fornecedor, usuarioId : int?) : Task<Resultado<Fornecedor>>
+    + InativarAsync(id : int, categoriaId : int, justificativa : string, usuarioId : int?) : Task<Resultado<Fornecedor>>
+    + AtivarAsync(id : int, categoriaId : int, justificativa : string, usuarioId : int?) : Task<Resultado<Fornecedor>>
+    + ConsultarAsync(filtro : Filtro, usuarioId : int?) : Task<Resultado<Fornecedor>>
+    + VisualizarAsync(id : int, usuarioId : int?) : Task<Resultado<Fornecedor>>
+    - ObterUsuarioAutorizadoAsync(usuarioId : int?, permissaoNecessaria : string, mensagemNegada : string, resultado : Resultado<Fornecedor>) : Task<Usuario?>
+    - AlterarStatusAsync(id : int, tipo : TipoMovimentacaoStatus, permissaoNecessaria : string, categoriaId : int, justificativa : string, usuarioId : int?) : Task<Resultado<Fornecedor>>
+    - {static} ExecutarStrategiesAsync(entidade : EntidadeDominio, strategies : IEnumerable<IStrategy>, resultado : Resultado<Fornecedor>) : Task
+    - RegistrarAuditoriaAsync(registroId : int, dadosAlterados : string, usuarioId : int) : Task
+    - {static} CriarSnapshot(f : Fornecedor) : object
+  }
+
+  interface IStrategy {
+    + ProcessarAsync(entidade : EntidadeDominio) : Task<string?>
+  }
+
+  class ValidarDadosObrigatoriosFornecedor <<control>>
+  class ValidarCnpj <<control>>
+  class ValidarEmail <<control>>
+  class ValidarTelefones <<control>> {
+    - tipoTelefoneDao : IDAO<TipoTelefone>
+  }
+  class ValidarEnderecoFornecedor <<control>> {
+    - validarEndereco : ValidarEndereco
+  }
+  class ValidarEndereco <<control>> {
+    - tipoLogradouroDao : IDAO<TipoLogradouro>
+    - estadoDao : IDAO<Estado>
+    - paisDao : IDAO<Pais>
+    + ValidarCamposComunsAsync(endereco : Endereco?) : Task<List<string>>
+  }
+  class ValidarCnpjUnico <<control>> {
+    - dao : IDAO<Fornecedor>
+  }
+  class DefinirStatusAtivo <<control>>
+  class ComplementarDataCadastro <<control>>
+  class ValidarMovimentacaoStatus <<control>>
+
+  interface "IDAO<T>" as IDAO {
+    + SalvarAsync(entidade : T) : Task
+    + AlterarAsync(entidade : T) : Task
+    + ObterPorIdAsync(id : int) : Task<T?>
+    + ConsultarAsync(filtro : Filtro) : Task<List<T>>
+    + IniciarTransacaoAsync() : Task
+    + ConfirmarTransacaoAsync() : Task
+    + DesfazerTransacaoAsync() : Task
+  }
+
+  class "Resultado<T>" as Resultado <<dto>> {
+    - _mensagensErro : List<string>
+    - _entidades : List<T>
+    + MensagensErro : IReadOnlyList<string>
+    + Entidades : IReadOnlyList<T>
+    + AddMensagem(mensagem : string) : void
+    + TemErro() : bool
+    + AddEntidade(entidade : T) : void
+    + AddEntidades(entidades : IEnumerable<T>) : void
+  }
+
+  abstract class Filtro <<dto>>
+
+  class FiltroFornecedor <<dto>> {
+    + Codigo : int?
+    + RazaoSocial : string?
+    + NomeFantasia : string?
+    + Cnpj : string?
+    + Cidade : string?
+    + EstadoId : int?
+    + Status : StatusFornecedor?
+  }
+}
+
+' =========================================================
+' DOMINIO (MODEL / ENTITY)
+' =========================================================
+package "Dominio" {
+  abstract class EntidadeDominio <<entity>> {
+    + Id : int
+  }
+
+  abstract class EntidadeAuditavel <<entity>> {
+    + DtCadastro : DateTime
+  }
+
+  interface IInativavel {
+    + Inativar(categoriaId : int, justificativa : string, usuarioId : int) : void
+    + Ativar(categoriaId : int, justificativa : string, usuarioId : int) : void
+  }
+
+  abstract class Normalizador {
+    + {static} RemoverMascara(valor : string?) : string
+  }
+
+  class Fornecedor <<entity>> {
+    - _telefones : List<Telefone>
+    - _historicosStatus : List<HistoricoStatus>
+    + RazaoSocial : string
+    + NomeFantasia : string
+    + Cnpj : string
+    + Email : string
+    + StatusAtual : StatusFornecedor
+    + Endereco : EnderecoFornecedor
+    + MovimentacaoPendente : MovimentacaoStatusPendente?
+    + Telefones : IReadOnlyCollection<Telefone>
+    + HistoricosStatus : IReadOnlyCollection<HistoricoStatus>
+    + Fornecedor(razaoSocial : string, nomeFantasia : string, cnpj : string, email : string, endereco : EnderecoFornecedor, telefones : IEnumerable<Telefone>)
+    + DefinirStatusInicialAtivo() : void
+    + AtualizarDadosCadastrais(razaoSocial : string, nomeFantasia : string, cnpj : string, email : string, novoEndereco : EnderecoFornecedor, novosTelefones : IEnumerable<Telefone>) : void
+    + DefinirMovimentacaoPendente(tipo : TipoMovimentacaoStatus, categoria : Categoria?, justificativa : string) : void
+    + Inativar(categoriaId : int, justificativa : string, usuarioId : int) : void
+    + Ativar(categoriaId : int, justificativa : string, usuarioId : int) : void
+    + PodeFornecer() : bool
+  }
+
+  abstract class Endereco <<entity>> {
+    + TipoLogradouroId : int
+    + Logradouro : string
+    + Numero : string
+    + Bairro : string
+    + Cep : string
+    + Cidade : string
+    + EstadoId : int
+    + PaisId : int
+  }
+
+  class EnderecoFornecedor <<entity>> {
+    + Complemento : string?
+    + EnderecoFornecedor(tipoLogradouroId : int, logradouro : string, numero : string, complemento : string?, bairro : string, cep : string, cidade : string, estadoId : int, paisId : int)
+    + Atualizar(tipoLogradouroId : int, logradouro : string, numero : string, complemento : string?, bairro : string, cep : string, cidade : string, estadoId : int, paisId : int) : void
+  }
+
+  class Telefone <<entity>> {
+    + TipoTelefoneId : int
+    + Ddd : string
+    + Numero : string
+    + Telefone(tipoTelefoneId : int, ddd : string, numero : string)
+    - {static} SomenteDigitos(valor : string?) : string
+  }
+
+  class TipoTelefone <<entity>> {
+    + Nome : string
+  }
+
+  class TipoLogradouro <<entity>> {
+    + Nome : string
+  }
+
+  class Estado <<entity>> {
+    + Nome : string
+    + Uf : string
+    + PaisId : int
+  }
+
+  class Pais <<entity>> {
+    + Nome : string
+  }
+
+  class HistoricoStatus <<entity>> {
+    + FornecedorId : int
+    + TipoEvento : TipoMovimentacaoStatus
+    + CategoriaId : int
+    + Justificativa : string
+    + UsuarioId : int
+    ~ HistoricoStatus(fornecedorId : int, tipoEvento : TipoMovimentacaoStatus, categoriaId : int, justificativa : string, usuarioId : int)
+  }
+
+  class MovimentacaoStatusPendente <<record>> {
+    + Tipo : TipoMovimentacaoStatus
+    + Categoria : Categoria?
+    + Justificativa : string
+  }
+
+  class Categoria <<entity>> {
+    + Nome : string
+    + Tipo : TipoMovimentacaoStatus
+  }
+
+  class Usuario <<entity>> {
+    + Nome : string
+    + Email : string
+    + Perfil : string
+    + Permissoes : IReadOnlyList<string>
+    + PossuiPermissao(permissao : string) : bool
+  }
+
+  class RegistroAlteracoesAuditoria <<entity>> {
+    + NomeTabela : string
+    + RegistroId : int
+    + DadosAlterados : string
+    + UsuarioId : int
+    + RegistroAlteracoesAuditoria(nomeTabela : string, registroId : int, dadosAlterados : string, usuarioId : int)
+  }
+
+  enum StatusFornecedor <<enum>> {
+    Ativo
+    Inativo
+  }
+
+  enum TipoMovimentacaoStatus <<enum>> {
+    Inativacao
+    Ativacao
+  }
+}
+
+' =========================================================
+' INFRAESTRUTURA (DAO)
+' =========================================================
+package "Infraestrutura.Persistencia" {
+  abstract class "DaoBase<T>" as DaoBase <<dao>> {
+    # Context : AppDbContext
+    - _transacaoAtual : IDbContextTransaction?
+    + SalvarAsync(entidade : T) : Task
+    + AlterarAsync(entidade : T) : Task
+    + ObterPorIdAsync(id : int) : Task<T?>
+    + {abstract} ConsultarAsync(filtro : Filtro) : Task<List<T>>
+    + IniciarTransacaoAsync() : Task
+    + ConfirmarTransacaoAsync() : Task
+    + DesfazerTransacaoAsync() : Task
+  }
+
+  class FornecedorDao <<dao>> {
+    + ObterPorIdAsync(id : int) : Task<Fornecedor?>
+    + ConsultarAsync(filtro : Filtro) : Task<List<Fornecedor>>
+  }
+
+  class AuditoriaDao <<dao>> {
+    + ConsultarAsync(filtro : Filtro) : Task<List<RegistroAlteracoesAuditoria>>
+  }
+
+  class "DominioDao<T>" as DominioDao <<dao>> {
+    + ConsultarAsync(filtro : Filtro) : Task<List<T>>
+  }
+
+  class AppDbContext <<dao>> {
+    + Fornecedores : DbSet<Fornecedor>
+    + Auditorias : DbSet<RegistroAlteracoesAuditoria>
+  }
+}
+
+' =========================================================
+' RELACIONAMENTOS
+' =========================================================
+
+' --- MVC: View -> Controller ---
+TelaBuscaFornecedores ..> FornecedorController : GET
+TelaCadastroFornecedor ..> FornecedorController : POST / PUT
+TelaMovimentacaoStatus ..> FornecedorController : PATCH
+
+' --- Controller -> Fachada e DTOs ---
+FornecedorController --> "1" IFachada : _fachada
+FornecedorController ..> FornecedorRequest
+FornecedorController ..> ConsultarFornecedorQuery
+FornecedorController ..> MovimentarStatusRequest
+FornecedorController ..> FornecedorResponse
+FornecedorController ..> ApiResponse
+FornecedorController -[dashed,norank]-> Resultado
+
+FornecedorRequest *-- "0..1" EnderecoDto
+FornecedorRequest *-- "0..*" TelefoneDto
+FornecedorResponse *-- "0..1" EnderecoDto
+FornecedorResponse *-- "0..*" TelefoneDto
+FornecedorResponse *-- "0..*" HistoricoStatusDto
+FornecedorRequest -[dashed,norank]-> Fornecedor : <<create>>
+FornecedorRequest -[dashed,norank]-> EnderecoFornecedor : <<create>>
+FornecedorRequest -[dashed,norank]-> Telefone : <<create>>
+ConsultarFornecedorQuery -[dashed,norank]-> FiltroFornecedor : <<create>>
+FornecedorResponse -[dashed,norank]-> Fornecedor
+
+' --- Facade ---
+IFachada <|.. FornecedorFacade
+FornecedorFacade --> "4" IDAO : DAOs
+FornecedorFacade o-- "1..*" IStrategy : regras
+FornecedorFacade ..> Resultado : <<create>>
+FornecedorFacade -[dashed,norank]-> RegistroAlteracoesAuditoria : <<create>>
+FornecedorFacade -[dashed,norank]-> Usuario
+
+' --- Strategy ---
+IStrategy <|.. ValidarDadosObrigatoriosFornecedor
+IStrategy <|.. ValidarCnpj
+IStrategy <|.. ValidarEmail
+IStrategy <|.. ValidarTelefones
+IStrategy <|.. ValidarEnderecoFornecedor
+IStrategy <|.. ValidarCnpjUnico
+IStrategy <|.. DefinirStatusAtivo
+IStrategy <|.. ComplementarDataCadastro
+IStrategy <|.. ValidarMovimentacaoStatus
+
+ValidarEnderecoFornecedor --> "1" ValidarEndereco
+ValidarTelefones -[norank]-> IDAO
+ValidarEndereco -[norank]-> IDAO
+ValidarCnpjUnico -[norank]-> IDAO
+ValidarCnpjUnico -[dashed,norank]-> FiltroFornecedor
+
+Filtro <|-- FiltroFornecedor
+
+' --- DAO ---
+IDAO <|.. DaoBase
+DaoBase <|-- FornecedorDao
+DaoBase <|-- AuditoriaDao
+DaoBase <|-- DominioDao
+DaoBase --> "1" AppDbContext
+
+' --- Domínio: herança e realização ---
+EntidadeDominio <|-- EntidadeAuditavel
+EntidadeAuditavel <|-- Fornecedor
+EntidadeAuditavel <|-- HistoricoStatus
+EntidadeAuditavel <|-- RegistroAlteracoesAuditoria
+EntidadeAuditavel <|-- Usuario
+EntidadeDominio <|-- Categoria
+EntidadeDominio <|-- Estado
+EntidadeDominio <|-- Pais
+EntidadeDominio <|-- TipoLogradouro
+EntidadeDominio <|-- TipoTelefone
+IInativavel <|.. Fornecedor
+Endereco <|-- EnderecoFornecedor
+
+' --- Domínio: associações ---
+Fornecedor "1" *-- "1" EnderecoFornecedor
+Fornecedor "1" *-- "1..*" Telefone
+Fornecedor "1" *-- "0..*" HistoricoStatus
+Fornecedor "1" o-- "0..1" MovimentacaoStatusPendente
+Fornecedor --> StatusFornecedor
+Fornecedor ..> Normalizador
+EnderecoFornecedor ..> Normalizador
+
+Endereco "0..*" --> "1" TipoLogradouro
+Endereco "0..*" --> "1" Estado
+Endereco "0..*" --> "1" Pais
+Estado "0..*" --> "1" Pais
+Telefone "0..*" --> "1" TipoTelefone
+
+HistoricoStatus "0..*" --> "1" Categoria
+HistoricoStatus "0..*" --> "1" Usuario
+HistoricoStatus --> TipoMovimentacaoStatus
+MovimentacaoStatusPendente --> "0..1" Categoria
+MovimentacaoStatusPendente --> TipoMovimentacaoStatus
+Categoria --> TipoMovimentacaoStatus
+RegistroAlteracoesAuditoria "0..*" --> "1" Usuario
+
+' --- Layout: empilha as camadas (linhas invisíveis) ---
+FornecedorDao -[hidden]down-> EntidadeDominio
+DominioDao -[hidden]down-> EntidadeDominio
+AuditoriaDao -[hidden]down-> EntidadeDominio
+
+' --- Notas dos padrões ---
+note top of FornecedorController : <<MVC>> Controller\nrecebe HTTP e só conversa com IFachada
+note top of FornecedorFacade : <<Facade>> permissão + regras +\ntransação + auditoria (RNF0012)
+note top of IStrategy : <<Strategy>>\n_regrasSalvar: RN0081, RN0082, RN0083 + status ATIVO + DtCadastro\n_regrasAlterar: mesmas validações (sem status/data)\n_regrasMovimentacaoStatus: RN0084 / RN0085
+note top of DaoBase : <<DAO>> EF Core + controle\nde transação (commit / rollback)
+@enduml
