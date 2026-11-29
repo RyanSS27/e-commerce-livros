@@ -6,8 +6,7 @@ CREATE DATABASE ecommerce_livros
 
 USE ecommerce_livros;
 
--- =========================================================
--- 1. TABELAS DE DOMÍNIO / APOIO (ValueGeneratedNever)
+-- TABELAS DE DOMÍNIO / APOIO (ValueGeneratedNever)
 -- =========================================================
 
 CREATE TABLE paises (
@@ -44,8 +43,8 @@ CREATE TABLE categorias (
     PRIMARY KEY (id)
 ) ENGINE=InnoDB;
 
--- =========================================================
--- 2. ENTIDADES DE RUNTIME E AUDITORIA
+
+-- ENTIDADES DE RUNTIME E AUDITORIA
 -- =========================================================
 
 CREATE TABLE usuarios (
@@ -123,8 +122,8 @@ CREATE TABLE auditorias (
     CONSTRAINT fk_auditorias_usuario FOREIGN KEY (usuario_id) REFERENCES usuarios (id) ON DELETE RESTRICT
 ) ENGINE=InnoDB;
 
--- =========================================================
--- 3. CARGA INICIAL (DOMÍNIOS, USUÁRIOS E FORNECEDORES)
+
+-- CARGA INICIAL (DOMÍNIOS, USUÁRIOS E FORNECEDORES)
 -- =========================================================
 
 INSERT INTO paises (id, nome) VALUES

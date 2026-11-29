@@ -1,0 +1,124 @@
+@startuml
+hide circle
+skinparam linetype ortho
+
+' =========================================================
+' TABELAS DE DOMÍNIO / APOIO
+' =========================================================
+
+entity "paises" as paises {
+  * id : INT <<PK>>
+  --
+  * nome : VARCHAR(60)
+}
+
+entity "estados" as estados {
+  * id : INT <<PK>>
+  --
+  * pais_id : INT <<FK>>
+  * nome : VARCHAR(60)
+  * uf : VARCHAR(2)
+}
+
+entity "tipos_logradouro" as tipos_logradouro {
+  * id : INT <<PK>>
+  --
+  * nome : VARCHAR(40)
+}
+
+entity "tipos_telefone" as tipos_telefone {
+  * id : INT <<PK>>
+  --
+  * nome : VARCHAR(40)
+}
+
+entity "categorias" as categorias {
+  * id : INT <<PK>>
+  --
+  * nome : VARCHAR(60)
+  * tipo : INT
+}
+
+' =========================================================
+' ENTIDADES DE RUNTIME E AUDITORIA
+' =========================================================
+
+entity "usuarios" as usuarios {
+  * id : INT <<PK>>
+  --
+  * dt_cadastro : DATETIME(6)
+  * nome : VARCHAR(100)
+  * email : VARCHAR(100) <<UK>>
+  * perfil : VARCHAR(50)
+  * permissoes : VARCHAR(500)
+}
+
+entity "fornecedores" as fornecedores {
+  * id : INT <<PK>>
+  --
+  * tipo_logradouro_id : INT <<FK>>
+  * estado_id : INT <<FK>>
+  * pais_id : INT <<FK>>
+  * dt_cadastro : DATETIME(6)
+  * razao_social : VARCHAR(100)
+  * nome_fantasia : VARCHAR(60)
+  * cnpj : VARCHAR(14) <<UK>>
+  * email : VARCHAR(100)
+  * status_atual : INT
+  * logradouro : VARCHAR(100)
+  * numero : VARCHAR(10)
+  complemento : VARCHAR(60)
+  * bairro : VARCHAR(60)
+  * cep : VARCHAR(8)
+  * cidade : VARCHAR(60)
+}
+
+entity "fornecedor_telefones" as fornecedor_telefones {
+  * id : INT <<PK>>
+  --
+  * fornecedor_id : INT <<FK>>
+  * tipo_telefone_id : INT <<FK>>
+  * ddd : VARCHAR(2)
+  * numero : VARCHAR(9)
+}
+
+entity "historicos_status" as historicos_status {
+  * id : INT <<PK>>
+  --
+  * fornecedor_id : INT <<FK>>
+  * categoria_id : INT <<FK>>
+  * usuario_id : INT <<FK>>
+  * dt_cadastro : DATETIME(6)
+  * tipo_evento : INT
+  * justificativa : VARCHAR(255)
+}
+
+entity "auditorias" as auditorias {
+  * id : INT <<PK>>
+  --
+  * usuario_id : INT <<FK>>
+  * dt_cadastro : DATETIME(6)
+  * nome_tabela : VARCHAR(60)
+  * registro_id : INT
+  * dados_alterados : LONGTEXT
+}
+
+' =========================================================
+' RELACIONAMENTOS
+' =========================================================
+
+paises ||--o{ estados : "possui"
+paises ||--o{ fornecedores : "localiza"
+estados ||--o{ fornecedores : "localiza"
+tipos_logradouro ||--o{ fornecedores : "classifica"
+
+fornecedores ||--o{ fornecedor_telefones : "possui"
+tipos_telefone ||--o{ fornecedor_telefones : "categoriza"
+
+fornecedores ||--o{ historicos_status : "registra"
+categorias ||--o{ historicos_status : "classifica"
+usuarios ||--o{ historicos_status : "executa"
+
+usuarios ||--o{ auditorias : "realiza"
+
+@enduml
